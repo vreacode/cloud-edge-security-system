@@ -1,0 +1,54 @@
+@startuml
+skinparam monochrome true
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 22
+skinparam shadowing false
+|管理端|
+start
+:管理员创建巡检任务;
+|中心服务|
+:校验权限与版本;
+if (校验通过?) then (是)
+ :下发带编号的任务;
+else (否)
+ |管理端|
+ :显示拒绝原因;
+ stop
+endif
+|边缘端|
+:校验、保存并回执;
+|管理端|
+:显示已接收，值班人员请求启动;
+|中心服务|
+:鉴权并发送新启动命令;
+|边缘端|
+if (启动自检通过?) then (是)
+ :启动导航并回报状态;
+else (否)
+ :拒绝启动并回报原因;
+ stop
+endif
+repeat
+ :导航到点并采集;
+ :检查姿态并视觉检测;
+ if (规则命中?) then (是)
+  :事件与截图本地落盘;
+  if (通信可用?) then (是)
+   :上报告警事件;
+   |中心服务|
+   :去重入库并确认\n推送告警;
+   |管理端|
+   :查看告警并记录处置;
+   |边缘端|
+  else (否)
+   :缓存并进入断网处理;
+  endif
+ endif
+repeat while (继续且安全?) is (是) not (否)
+:结束任务并保存结果;
+|中心服务|
+:接收或补同步结果;
+|管理端|
+:查看最终任务状态;
+stop
+@enduml

@@ -1,0 +1,43 @@
+@startuml
+skinparam monochrome true
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 21
+skinparam shadowing false
+hide footbox
+actor "管理员" as A
+participant "PC 界面" as UI
+participant "中心任务服务" as TS
+participant "边缘任务执行" as E
+participant "机器人导航" as N
+participant "视觉检测" as V
+participant "中心告警服务" as AS
+A -> UI : 创建并下发任务
+UI -> TS : 任务与路线版本
+TS -> E : 校验后下发任务\n编号与有效期
+E --> TS : 校验保存后接收回执
+TS --> UI : 已接收 尚未运行
+A -> UI : 启动任务
+UI -> TS : 启动请求
+TS -> E : 新启动命令
+E -> N : 自检后提交导航
+N --> E : 接受目标
+E --> TS : 执行中反馈
+TS --> UI : 执行中
+loop 每个有效观察点
+ N --> E : 位姿及到点结果
+ E -> V : 图像与规则版本
+ V --> E : 检测结果和置信度
+ opt 满足告警规则
+  E -> AS : 本地保存后上报事件
+  AS --> E : 去重入库后业务确认
+  E -> AS : HTTPS 上传关联截图
+  AS --> UI : 推送告警和证据状态
+  A -> UI : 确认并填写处理结果
+  UI -> AS : 处置及版本号
+  AS --> UI : 返回最新状态
+ end
+end
+N --> E : 导航完成或失败
+E --> TS : 最终状态与记录序号
+TS --> UI : 更新任务历史
+@enduml

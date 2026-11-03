@@ -1,0 +1,44 @@
+@startuml
+!pragma layout smetana
+top to bottom direction
+skinparam monochrome true
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 22
+skinparam shadowing false
+package "管理界面" {
+ component "PC Web 界面" as UI
+}
+package "中心服务 单进程应用" {
+ component "API 与身份鉴权" as API
+ component "任务模块" as Task
+ component "设备模块" as Device
+ component "告警模块" as Alert
+ component "通信适配器" as Gateway
+ database "关系数据存储" as DB
+ folder "截图与地图文件" as Files
+}
+package "边缘端" {
+ component "任务与通信代理" as Agent
+ component "导航适配器" as Nav
+ component "视觉检测接口" as Vision
+ component "本地安全监督" as Safety
+ database "本地事件队列" as Queue
+}
+UI ..> API : HTTPS / WebSocket
+API ..> Task
+API ..> Device
+API ..> Alert
+Task ..> Gateway : 发送任务命令
+Gateway ..> Device : 处理心跳
+Gateway ..> Alert : 接收告警
+Task ..> DB
+Device ..> DB
+Alert ..> DB
+Alert ..> Files
+Gateway ..> Agent : MQTT/TLS
+Agent ..> Nav : 本地导航接口
+Agent ..> Vision : 检测请求
+Agent ..> Queue : 先保存后发送
+Safety ..> Nav : 取消与运动约束
+Agent ..> Safety : 状态和命令校验
+@enduml

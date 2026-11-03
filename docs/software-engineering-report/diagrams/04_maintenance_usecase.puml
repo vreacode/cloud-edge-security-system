@@ -1,0 +1,20 @@
+@startuml
+!pragma layout smetana
+left to right direction
+skinparam monochrome true
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 20
+skinparam shadowing false
+actor "系统管理员" as A
+actor "设备维护人员" as M
+rectangle "配置与维护模块" {
+ usecase "管理用户与权限" as U
+ usecase "管理监控设备" as D
+ usecase "查看设备运行状态" as S
+ usecase "诊断与处理设备故障" as F
+}
+A -- U
+A -- D
+M -- S
+M -- F
+@enduml

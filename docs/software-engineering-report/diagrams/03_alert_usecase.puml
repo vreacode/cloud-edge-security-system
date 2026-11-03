@@ -1,0 +1,25 @@
+@startuml
+!pragma layout smetana
+left to right direction
+skinparam monochrome true
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 20
+skinparam shadowing false
+actor "安保值班人员" as D
+actor "系统管理员" as A
+rectangle "告警与历史模块" {
+ usecase "查看告警详情" as V
+ usecase "确认并处理告警" as H
+ usecase "查询历史巡检与告警" as Q
+ usecase "配置告警规则" as R
+}
+D -- V
+D -- H
+D -- Q
+A -- R
+note bottom of H
+查看详情与确认处理合并对应 UC-04。
+确认与处置记录永久关联原告警，
+保留误报结论，不删除原始证据。
+end note
+@enduml

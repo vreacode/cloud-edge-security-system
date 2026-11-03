@@ -1,0 +1,73 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 22
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam nodesep 65
+skinparam ranksep 75
+hide methods
+class "系统用户" as User {
+ 用户标识
+ 角色
+}
+class "机器人" as Robot {
+ 机器人标识
+ 安全状态
+}
+class "监控设备" as Device {
+ 设备标识
+ 健康状态
+}
+class "巡检路线" as Route {
+ 路线标识
+ 不可变版本
+}
+class "巡检点" as Point {
+ 顺序
+ 地图位姿
+}
+class "巡检任务" as Task {
+ 任务标识
+ 业务状态
+ 路线快照
+}
+class "巡检记录" as Record {
+ 记录标识
+ 发生时间
+}
+class "告警记录" as Alert {
+ 全局事件标识
+ 证据状态
+}
+class "告警规则" as Rule {
+ 规则标识
+ 规则版本
+}
+class "处置记录" as Handling {
+ 处置结论
+ 处置时间
+}
+class "故障记录" as Fault {
+ 故障标识
+ 等级
+}
+class "命令记录" as Cmd {
+ 幂等命令标识
+ 有效期
+}
+Route "1" *-- "1..*" Point : 拥有
+Route "1" -- "0..*" Task : 引用
+Robot "1" -- "0..*" Task : 执行
+Robot "0..1" -- "0..*" Device : 当前装载
+Task "1" -- "0..*" Record : 产生
+Task "0..1" -- "0..*" Alert : 关联
+Rule "1" -- "0..*" Alert : 触发
+Robot "1" -- "0..*" Alert : 来源
+Alert "1" *-- "0..*" Handling : 保留
+User "1" -- "0..*" Handling : 执行处置
+User "1" -- "0..*" Task : 创建
+Task "1" -- "0..*" Cmd : 控制命令
+Device "1" -- "0..*" Fault : 记录故障
+@enduml

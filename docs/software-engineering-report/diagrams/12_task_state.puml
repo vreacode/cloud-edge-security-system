@@ -1,0 +1,27 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 18
+skinparam shadowing false
+[*] --> 草稿
+草稿 --> 下发中 : 提交且校验通过
+下发中 --> 待启动 : 边缘接收确认
+下发中 --> 下发中 : 超时重试 同一命令编号
+下发中 --> 失败 : 过期或明确拒绝
+待启动 --> 执行中 : 新启动命令且本地自检通过
+执行中 --> 已暂停 : 暂停确认或本地安全策略
+已暂停 --> 执行中 : 人工恢复且条件再次通过
+执行中 --> 已完成 : 所有点位成功
+执行中 --> 失败 : 不可恢复故障
+已暂停 --> 已取消 : 人工取消确认
+待启动 --> 已取消 : 人工取消确认
+已完成 --> [*]
+失败 --> [*]
+已取消 --> [*]
+note right of 已暂停
+断网时云端可标记状态过期。
+重连先对账，再决定恢复。
+暂停保持任务记录，不另建历史任务。
+end note
+@enduml

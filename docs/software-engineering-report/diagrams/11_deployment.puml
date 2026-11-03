@@ -1,0 +1,34 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 18
+skinparam shadowing false
+node "管理 PC 原型主机\n操作系统与资源待盘点" as PC {
+ node "浏览器" as Browser {
+  artifact "Web 前端" as Front
+ }
+ node "中心服务运行环境" as Runtime {
+  artifact "模块化单体服务" as App
+  artifact "MQTT Broker" as Broker
+  database "PostgreSQL 候选" as SQL
+  folder "截图和地图目录" as Disk
+ }
+}
+node "Go2 配套机载计算节点\nCPU/GPU/内存/拓展坞待核验\n用户提供 Ubuntu 20.04 / ROS 2 Foxy" as Edge {
+ artifact "任务代理与本地队列" as Agent
+ artifact "Nav2 与视觉检测模块" as NV
+}
+node "Go2 底层控制器" as Controller
+node "禾赛 XT16" as Lidar
+node "RealSense D455i\n以实物铭牌为准" as Camera
+Browser -- Runtime : 本机或局域网 HTTPS / WS
+Runtime -- Edge : 局域网 MQTT/TLS\nHTTPS 证据上传
+Edge -- Controller : 本地控制适配接口\n具体链路待验证
+Edge -- Lidar : 传感器网络接口待核验
+Edge -- Camera : USB 链路待核验
+note bottom of Edge
+机载计算与底层控制器是不同职责节点。
+本图为拟定部署，不证明已经安装或联通。
+end note
+@enduml

@@ -1,0 +1,38 @@
+@startuml
+skinparam monochrome true
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 22
+skinparam shadowing false
+|边缘端|
+start
+:检查心跳与业务确认;
+if (通信正常?) then (是)
+ :正常上传状态与告警;
+ stop
+else (否)
+ :持久缓存未确认事件;
+ :取消导航并禁止新运动;
+ if (底层确认已停止?) then (是)
+  :安全等待与健康检查;
+ else (否)
+  :提升故障等级\n现场按规程干预;
+ endif
+endif
+repeat
+ :保存事件并检查容量\n退避重连;
+repeat while (仍未恢复?) is (是) not (否)
+:发送任务状态与序号;
+|中心服务|
+:对账并拒绝过期命令;
+|边缘端|
+:补传事件与截图;
+|中心服务|
+:幂等入库并业务确认;
+|边缘端|
+:标记同步 保留未确认项;
+|管理端|
+:人工决定是否恢复;
+|边缘端|
+:新命令再次自检\n满足才恢复 否则等待;
+stop
+@enduml

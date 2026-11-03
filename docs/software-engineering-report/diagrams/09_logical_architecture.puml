@@ -1,0 +1,20 @@
+@startuml
+!pragma layout smetana
+top to bottom direction
+skinparam monochrome true
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 20
+skinparam shadowing false
+rectangle "管理界面层\nPC 浏览器 B/S\n任务配置  地图与监控  告警处置  历史查询" as UI
+rectangle "中心服务层 模块化单体\n任务管理  设备状态  告警管理  权限与审计\n关系数据库  截图文件存储  消息网关" as C
+rectangle "边缘计算层 具体机载硬件待核验\nROS 2 传感器接入  Nav2 导航与任务执行\n视觉检测  本地安全策略  持久化缓存与通信" as E
+rectangle "设备层\nGo2 底层控制器  禾赛 XT16 雷达\nRealSense D455i 深度相机（用户提供型号）" as D
+UI --> C : HTTPS 命令与查询\nWebSocket 状态和告警
+C <--> E : MQTT/TLS 命令与事件\nHTTPS 截图与业务确认
+E <--> D : 本地控制接口\n传感器与底层状态
+note bottom
+原始高频雷达与图像默认留在本地。
+PC 部署中心服务是原型的物理选择，
+不改变中心侧集中管理的逻辑职责。
+end note
+@enduml

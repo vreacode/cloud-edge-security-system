@@ -1,0 +1,24 @@
+@startuml
+!pragma layout smetana
+left to right direction
+skinparam monochrome true
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 20
+skinparam shadowing false
+actor "系统管理员" as A
+actor "安保值班人员" as D
+rectangle "巡检与监控模块" {
+ usecase "配置巡检点与路线" as R
+ usecase "创建与下发巡检任务" as T
+ usecase "启动自主巡检" as S
+ usecase "暂停与恢复巡检" as P
+ usecase "查看实时监控" as V
+ usecase "查看巡检状态与地图" as M
+}
+A -- R
+A -- T
+D -- S
+D -- P
+D -- V
+D -- M
+@enduml

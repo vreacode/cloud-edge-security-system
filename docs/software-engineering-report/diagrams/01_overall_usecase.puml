@@ -1,0 +1,58 @@
+@startuml
+!pragma layout smetana
+top to bottom direction
+skinparam monochrome true
+skinparam defaultFontName "PingFang SC"
+skinparam defaultFontSize 22
+skinparam shadowing false
+skinparam nodesep 25
+skinparam ranksep 35
+actor "安保值班人员" as Duty
+actor "系统管理员" as Admin
+actor "设备维护人员" as Maint
+rectangle "Go2-CAPS 系统边界" {
+    usecase "创建与下发\n巡检任务" as U1
+    usecase "启动自主巡检" as U2
+    usecase "查看实时监控" as U3
+    usecase "暂停与恢复巡检" as U5
+    usecase "查看巡检状态\n与地图" as U7
+    usecase "查看与处理\n异常告警" as U4
+    usecase "查询历史巡检\n与告警" as U8
+    usecase "配置巡检点\n与路线" as U9
+    usecase "配置告警规则" as U10
+    usecase "管理用户与权限" as U11
+    usecase "管理监控设备" as U12
+    usecase "查看设备运行状态" as U13
+    usecase "诊断与处理\n设备故障" as U6
+  U1 -[hidden]down- U2
+  U2 -[hidden]down- U3
+  U3 -[hidden]down- U5
+  U5 -[hidden]down- U7
+  U7 -[hidden]down- U4
+  U4 -[hidden]down- U8
+  U9 -[hidden]down- U10
+  U10 -[hidden]down- U11
+  U11 -[hidden]down- U12
+  U12 -[hidden]down- U13
+  U13 -[hidden]down- U6
+  U1 -[hidden]right- U9
+  U2 -[hidden]right- U10
+  U3 -[hidden]right- U11
+  U5 -[hidden]right- U12
+  U7 -[hidden]right- U13
+  U4 -[hidden]right- U6
+}
+Duty -- U2
+Duty -- U3
+Duty -- U5
+Duty -- U7
+Duty -- U4
+Duty -- U8
+U1 -- Admin
+U9 -- Admin
+U10 -- Admin
+U11 -- Admin
+U12 -- Admin
+U13 -- Maint
+U6 -- Maint
+@enduml
