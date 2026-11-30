@@ -1,8 +1,8 @@
-\clearpage
 \topic{主要API与接口设计}
 中心平台面向浏览器提供应用程序编程接口（API）。下表六项均为 CarMove 规划中的统一中心接口的\textbf{设计方案}。当前 React 控制台调用小车端 FastAPI 接口并使用 SQLite 保存已登记告警，和下表规划的云端资源接口属于不同实现层次。
 
 \begingroup\small\setlength{\tabcolsep}{4pt}
+\noindent\begin{minipage}{\linewidth}
 \captionof{table}{中心平台典型 RESTful API}
 \begin{tabularx}{\linewidth}{@{}P{23mm}P{50mm}YY@{}}
 \toprule 接口名称 & HTTP 方法与 URL & 请求参数 & 成功响应与用途\\
@@ -32,7 +32,8 @@ JSON 提供 \texttt{deviceId} 与 \texttt{routeSnapshot}。 &
 路径为告警编号；请求体含 \texttt{action}、\texttt{expectedStatus}，关闭或判误报时需填 \texttt{note}。 &
 200，返回 \texttt{alertId}、\texttt{status}、\texttt{handledAt}；同步追加处置记录。\\
 \bottomrule
-\end{tabularx}\endgroup
+\end{tabularx}
+\end{minipage}\par\endgroup
 
 \topic{状态、权限与调用顺序}
 200 用于读取或处置成功；201 在任务创建事务提交后返回；202 只说明启动请求已受理。参数缺失、格式错误或路线快照不合法返回 400；指定设备、任务或告警不存在返回 404；目标已被占用、任务阶段不允许启动或告警当前状态与预期不一致返回 409。未登录和越权分别使用 401、403。
@@ -42,7 +43,6 @@ UC-02 中，浏览器先查询设备，再创建任务，中心保存时返回 \
 \topic{已有设备接口的复用范围}
 小车现有 \texttt{GET} \codepath{/api/system/status} 查询设备状态，\codepath{/api/alerts/inbox} 返回待复核候选，\codepath{/api/alerts/messages} 返回消息，确认与忽略通过相应告警操作接口完成。已有导航接口不等同于已完成运动验证，统一层只在能力许可且适配完成后调用。
 
-\clearpage
 \topic{请求与响应示例}
 以下 JSON 为设计示例，编号为示意值。创建接口从登录身份确定请求人，路线中 \texttt{x}、\texttt{y} 为米，\texttt{yaw} 为弧度。告警更新用当前状态作为并发校验条件，关闭与判误报须保留原因。UC-04 的可选动作包括 \texttt{acknowledge}（确认）、\texttt{close}（关闭）和 \texttt{dismiss}（判误报）。
 

@@ -9,7 +9,6 @@
 \captionof{figure}{人工确认入库函数控制流图}\label{fig:car-confirm-cfg}
 \end{minipage}
 
-\clearpage
 \begin{landscape}
 \topic{基本路径组件测试记录}
 图中有 14 个节点、19 条边、一个连通分量。令 $E$ 为边数、$N$ 为节点数，则环形复杂度为
@@ -22,7 +21,7 @@ V(G)=E-N+2=19-14+2=7.
 \noindent\begin{minipage}{\linewidth}
 \captionof{table}{模块人工确认入库测试记录}\label{tab:car-confirm-basis}
 \footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\linewidth}{@{}P{.035\linewidth}P{.18\linewidth}P{.13\linewidth}YYP{.065\linewidth}P{.055\linewidth}P{.085\linewidth}P{.045\linewidth}@{}}
+\nopagebreak[4]\begin{tabularx}{\linewidth}{@{}P{.035\linewidth}P{.18\linewidth}P{.13\linewidth}YYP{.065\linewidth}P{.055\linewidth}P{.085\linewidth}P{.045\linewidth}@{}}
 \toprule
 编号 & 路径标识 & 输入 & 期望输出 & 输出内容 & 发现问题 & 测试结果 & 测试时间 & 测试人 \\
 \midrule
@@ -43,4 +42,3 @@ B7 & \path{1-2-4-6-7-9-11-12-14} & JSON 内编号与请求编号不同 & 编号�
 
 \noindent\textbf{证据与结论}\quad 原始结果、截图和源码哈希见 \path{evidence/course_confirm_basis_20261130/}。本次在七个选定输入中未发现实际输出与预期不符；通过不证明系统无缺陷，也不代表真实人工复核、模型准确率或云端链路已验收。控制流图的可编辑版本仍保留为 \path{figures/confirm_cfg.drawio}。
 \end{landscape}
-\clearpage

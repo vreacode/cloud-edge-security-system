@@ -1,6 +1,7 @@
 % !TeX program = xelatex
 \documentclass[UTF8,fontset=none,zihao=5]{ctexart}
 \usepackage[a4paper,top=25mm,bottom=25mm,left=25mm,right=25mm,footskip=19.2bp]{geometry}
+\usepackage{needspace}
 \usepackage{fontspec,graphicx,longtable,booktabs,array,tabularx,caption,lscape,listings,xcolor,hyperref}
 % XeTeX: rotate the page view as well as the lscape content.
 \newif\ifreportlandscape
@@ -9,6 +10,10 @@
 \renewcommand{\landscape}{\clearpage\global\reportlandscapetrue\reportoriginallandscape}
 \renewcommand{\endlandscape}{\reportoriginalendlandscape\global\reportlandscapefalse}
 \AddToHook{shipout/background}{\ifreportlandscape\special{pdf:put @thispage <</Rotate 90>>}\fi}
+\AddToHook{shipout/foreground}{\ifreportlandscape
+  \begingroup\setlength{\unitlength}{1bp}%
+  \put(543.6,-420.945){\rotatebox{90}{\makebox[0pt][c]{\fontsize{9bp}{11bp}\selectfont\thepage}}}%
+  \endgroup\fi}
 \setCJKmainfont[BoldFont=FangSong,BoldFeatures={FakeBold=2},ItalicFont=FangSong,SlantedFont=FangSong]{FangSong}
 \setCJKsansfont[BoldFont=FangSong,BoldFeatures={FakeBold=2}]{FangSong}
 \setCJKmonofont[BoldFont=FangSong,BoldFeatures={FakeBold=2},ItalicFont=FangSong,SlantedFont=FangSong]{FangSong}
@@ -30,7 +35,7 @@
 \AtBeginDocument{\fontsize{10.45bp}{15.6bp}\selectfont}
 \makeatletter
 \def\ps@plain{\let\@mkboth\@gobbletwo\def\@oddhead{}\def\@evenhead{}%
-  \def\@oddfoot{\hfill{\fontsize{9bp}{11bp}\selectfont\thepage}}\let\@evenfoot\@oddfoot}
+  \def\@oddfoot{\ifreportlandscape\else\hfil{\fontsize{9bp}{11bp}\selectfont\thepage}\hfil\fi}\let\@evenfoot\@oddfoot}
 \renewcommand*\l@part[2]{\begingroup\fontsize{12bp}{31.2bp}\selectfont\@dottedtocline{-1}{0pt}{0pt}{#1}{#2}\endgroup}
 \makeatother
 \pagestyle{plain}
@@ -49,7 +54,7 @@
 \setcounter{secnumdepth}{3}
 \newcounter{reportpart}
 \newcommand{\reportpart}[1]{%
- \clearpage\stepcounter{reportpart}\setcounter{section}{0}\setcounter{figure}{0}\setcounter{table}{0}%
+ \ifnum\value{reportpart}=0\clearpage\else\par\addvspace{16pt}\fi\Needspace{7\baselineskip}\stepcounter{reportpart}\setcounter{section}{0}\setcounter{figure}{0}\setcounter{table}{0}%
  \phantomsection\addcontentsline{toc}{part}{\arabic{reportpart}\quad#1}%
  \begin{center}{\normalfont\bfseries\fontsize{18bp}{23.4bp}\selectfont\Chinese{reportpart}、#1}\end{center}\vspace{2pt}}
 \renewcommand{\thefigure}{\arabic{reportpart}-\arabic{figure}}

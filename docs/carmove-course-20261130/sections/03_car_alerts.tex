@@ -9,7 +9,7 @@
 \noindent\begin{minipage}{\linewidth}
 \captionof{table}{告警复核与管理模块的输入、处理和输出}\label{tab:car-alert-io}
 \small
-\begin{tabularx}{\linewidth}{@{}P{.13\linewidth}YYY@{}}
+\nopagebreak[4]\begin{tabularx}{\linewidth}{@{}P{.13\linewidth}YYY@{}}
 \toprule
 功能 & 输入 & 处理 & 输出 \\
 \midrule
@@ -30,7 +30,6 @@
 
 看板提供日期查询、刷新及导出，待复核队列不受登记日期过滤。左下铃铛统计未读消息，收件箱只展示通知和抓拍；确认、忽略操作留在看板。打开收件箱只标记消息已读，不改变复核状态，因此铃铛无角标与待复核 1 条可以同时成立。
 
-\clearpage
 \topic{（2）同帧多目标抓拍与告警目标定位}
 图~\ref{fig:car-alert-multitarget}是上述 0.45 候选的详情，与图~\ref{fig:car-alert-registered}构成“看板列表—抓拍证据”的对应。画面同时保留三个检测框：绿色 \texttt{helmet 0.87} 框住手持安全帽；红色 \texttt{ALERT head 0.45} 标出本次新触发候选；黄色 \texttt{head 0.89} 标出同帧另一头部检测结果。可见，一帧可以展示多个检测目标，抓拍并非只能识别一个人。
 
@@ -43,7 +42,6 @@
 
 新抓拍保存当前帧全部检测结果以提供上下文，只有通过连续目标合并规则的新候选进入事件列表。本图说明多目标标注和低置信度排队已在现场页面呈现；它不能单独证明跟踪身份始终正确、已完成该候选的人工确认，或识别准确率达到某个比例。
 
-\clearpage
 \topic{（3）低置信度候选与人工处理}
 图~\ref{fig:car-alert-before}为处理前状态：三条候选的置信度分别为 0.49、0.53 和 0.44，均低于 0.60。工作人员可以查看原始抓拍，再选择“确认告警”或“误报忽略”。该截图仅表明候选已进入待复核队列，不表示它们已写入已登记告警表。
 
@@ -62,7 +60,7 @@
 \noindent\begin{minipage}{\linewidth}
 \captionof{table}{0.53 候选被忽略前后的页面对照}\label{tab:car-alert-ignore}
 \small
-\begin{tabularx}{\linewidth}{@{}Ycc@{}}
+\nopagebreak[4]\begin{tabularx}{\linewidth}{@{}Ycc@{}}
 \toprule
 观察项 & 处理前 & 处理后 \\
 \midrule
@@ -74,7 +72,6 @@
 \end{tabularx}
 \end{minipage}
 
-\clearpage
 \topic{（4）抓拍复核与误报说明}
 图~\ref{fig:car-alert-detail}展示上述 0.53 候选的抓拍详情。人物头顶靠近画面边缘，安全帽未被完整拍摄；工作人员结合现场事实确认其已佩戴安全帽，因而将该候选作为误报忽略。这说明仅依据检测框或置信度不足以完成业务判断，人工复核需要结合可见证据和现场情况。
 
@@ -92,7 +89,6 @@
 
 本模块已展示自动登记、低置信度排队和误报忽略过程。人工确认入库已实现并有代码级测试覆盖，但尚未采集对应的专门现场操作证据；原监控主流程未改接云端AI；结项新增的独立复核与实测见第~\ref{sec:independent-cloud-review}节，不改变本节历史页面的证明范围。上述实现与验证范围分别记录，避免把页面展示、自动化测试和实机结果混为一谈。
 
-\clearpage
 \subsection{核心代码片段}
 以下两段代码摘自本轮隔离运行版的 \path{dashboard_platform/agent/alerts.py}，保留实际行号。完整源文件随本稿保存，摘录未改写业务逻辑。
 

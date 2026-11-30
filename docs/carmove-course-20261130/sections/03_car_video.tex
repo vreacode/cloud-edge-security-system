@@ -5,7 +5,7 @@
 \noindent\begin{minipage}{\linewidth}
 \captionof{table}{视频采集与实时监控的输入、处理和输出}\label{tab:car-video-io}
 \small
-\begin{tabularx}{\linewidth}{@{}P{.12\linewidth}Y@{}}
+\nopagebreak[4]\begin{tabularx}{\linewidth}{@{}P{.12\linewidth}Y@{}}
 \toprule
 项目 & 说明 \\
 \midrule
@@ -26,7 +26,6 @@
 本机视频源地址为：\par\noindent{\small\url{http://127.0.0.1:9010/stream.mjpg}}\par
 浏览器通过 WebRTC 接收视频，\path{/api/stream/webrtc-offer} 的 HTTP 请求只交换会话描述，不直接传输视频媒体。因此，本轮链路不能笼统写成 RTSP 拉流。界面中的延迟指示来自 WebRTC 连接往返时间 RTT，不是摄像头采集到屏幕显示的端到端延迟；一张截图的帧率也不能代替平均性能或长期稳定性测试。
 
-\clearpage
 \subsection{P2P 房间组网与访问入口}
 为便于组员在不同电脑上查看小车画面，小组在现有监控链路外建立 P2WLAN 联机房间，将小车和查看终端接入同一房间网络。方案由 P2P 房间提供设备互通条件，以 WebRTC 完成网页媒体传输，形成面向多终端的低延迟视频接入链路。
 
@@ -41,7 +40,6 @@
 
 图中的 43 ms 和 62 ms 是组网工具当时显示的连接延迟，未核定其统计口径，不作为视频从相机采集到屏幕显示的端到端时延。多终端查看的现场结果另见测试部分图~\ref{fig:car-three-clients}。
 
-\clearpage
 \subsection{核心代码片段}
 \topic{（1）有效取帧、JPEG 编码与发布}
 代码~\ref{lst:car-camera}摘自 \path{camera_rgb_bridge.py}。采集函数先识别彩色设备并打开 V4L2 相机，随后循环取帧；连续三次取帧失败时退出内层循环并尝试重新连接。预热阶段丢弃前十帧，有效帧以质量参数 85 编码为 JPEG，成功后发布到共享帧缓存。该参数控制 JPEG 压缩质量，不代表检测准确率。
@@ -54,5 +52,3 @@
 \lstinputlisting[language={},firstline=90,lastline=99,firstnumber=90,gobble=8,basicstyle=\fontsize{8.4}{10}\selectfont\ttfamily,caption={WebRTC 会话描述交换与设置},label={lst:car-webrtc}]{code/car_20261129_video.ts}
 
 上述两段代码分别解决相机有效取帧和浏览器实时播放问题，组成从硬件采集到页面显示的链路；异常重连和资源释放由完整函数中的其余分支处理。
-
-\clearpage

@@ -8,7 +8,7 @@
 \noindent\begin{minipage}{\linewidth}
 \captionof{table}{本轮小车原型的模块划分与实现范围}\label{tab:car-prototype-scope}
 \small
-\begin{tabularx}{\linewidth}{@{}P{.24\linewidth}YY@{}}
+\nopagebreak[4]\begin{tabularx}{\linewidth}{@{}P{.24\linewidth}YY@{}}
 \toprule
 模块 & 主要工作 & 可检查的输出 \\
 \midrule
@@ -20,5 +20,3 @@
 \end{minipage}
 
 另以本机HTTP小实验补充一条模拟候选发送、接收、告警入库与读回记录（见第四部分）；它不调用真实模型。结项时另补独立电脑端真实模型复核模块，经P2WLAN上的SSH/SCP传送本轮实拍候选，再由电脑本机HTTP复核并读回，见第~\ref{sec:independent-cloud-review}节。独立边缘主机、公网部署及原监控的持续自动云端转发仍未集成。本次实现的是单车端、多终端查看原型，原有本地置信度分流和人工复核不等于新增的独立AI复核，二者分别留证。各模块使用 2026 年 11 月 29 日用户提供的现场截图；已录制视频继续用于展示，不为新增功能重录。瞬时帧率、模型置信度和页面记录数量分别解释，未验证的场景如实保留。
-
-\clearpage

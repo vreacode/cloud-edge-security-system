@@ -5,7 +5,7 @@
 \noindent\begin{minipage}{\linewidth}
 \captionof{table}{真实候选、独立复核及告警读回测试记录}\label{tab:cloud-review-live}
 \footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\linewidth}{@{}P{.04\linewidth}P{.095\linewidth}YYYP{.08\linewidth}P{.08\linewidth}P{.125\linewidth}P{.07\linewidth}@{}}
+\nopagebreak[4]\begin{tabularx}{\linewidth}{@{}P{.04\linewidth}P{.095\linewidth}YYYP{.08\linewidth}P{.08\linewidth}P{.125\linewidth}P{.07\linewidth}@{}}
 \toprule 编号 & 功能名称 & 输入内容 & 期望输出 & 输出内容 & 发现问题 & 测试结果 & 测试时间 & 测试人\\
 \midrule
 C02 & 实拍候选到二次AI复核 & 同帧JPEG；边缘head 0.9058；P2WLAN传输 & 独立判head；自动告警1条且读回一致；沿用2000 ms目标 & 复核head 0.9058；auto记录1条；摘要和编号一致；2036.418 ms & HTTP直推超时；自定时限超36.418 ms & 正确性通过；时限未达 & \mbox{2026-11-30}\newline19:34:58--19:35:00 & Codex；成员1现场配合\\

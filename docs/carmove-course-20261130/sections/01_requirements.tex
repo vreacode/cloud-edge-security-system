@@ -11,6 +11,7 @@
 每次迭代周期拟为 1–2 周。表中交付与验收是目标，已完成范围见第三部分。
 \par\smallskip
 \begingroup\small
+\noindent\begin{minipage}{\linewidth}
 \captionof{table}{迭代规划与待办事项}
 \begin{tabularx}{\linewidth}{@{}P{15mm}P{33mm}YY@{}}
 \toprule 迭代 & 核心目标 & 工作待办 & 可检查的增量 \\
@@ -20,7 +21,8 @@
 第3轮 & 独立边缘与云端复核 & 接入边缘缓存和上报，选择一种云端复核方法。 & 验证证据完整、复核结论独立和告警可追踪，再测端到云时延。\\
 第4轮 & 移动巡检扩展与验收 & 接入经授权的导航、暂停与状态查询；验证失联处理。 & 在许可条件下验证安全暂停、重连不自动恢复移动及历史可查。\\
 \bottomrule
-\end{tabularx}\endgroup
+\end{tabularx}
+\end{minipage}\par\endgroup
 
 \topic{主要交付顺序}
 用例优先覆盖「接入与查看—接收候选—复核—处理告警」。设备和权限管理支撑主流程；移动巡检在监控、分析与告警链路之外按能力单独验证。迭代中发现缺少实测记录时，保留已有软件证据，在相应测试项记录验证边界。
@@ -28,6 +30,7 @@
 
 \topic{简化用户故事地图与实际迭代回顾}
 \begingroup\small
+\noindent\begin{minipage}{\linewidth}
 \captionof{table}{按使用流程组织的用户故事与实际增量}\label{tab:story-map-final}
 \begin{tabularx}{\linewidth}{@{}P{23mm}YY@{}}
 \toprule 使用步骤 & 用户故事 & 本次实际完成情况\\
@@ -36,13 +39,14 @@
 发现事件 & 值班人员希望看到疑似未戴安全帽的证据，持续同人事件不过度打扰。 & 第2轮增量：head/helmet检测、候选分流、短期轨迹合并、看板与消息；现场和组件证据分别记录。\\
 复核处置 & 值班人员希望依据图片复核，并查询可追溯告警。 & 第3轮增量：本地确认/忽略及路径测试；结项补独立电脑AI复核、真实候选跨机传送与告警读回。人工确认现场操作仍未专门留证。\\
 \bottomrule
-\end{tabularx}\endgroup
+\end{tabularx}
+\end{minipage}\par\endgroup
 该表是按已有材料回顾实际增量，不补造当时未记录的Sprint起止日期或工时。前述迭代规划为目标；运动扩展、长期补传及完整云平台不计入本次完成项。
 
-\clearpage
 \section{系统用例分析}
 \subsection{角色分析}
 \begingroup\small
+\noindent\begin{minipage}{\linewidth}
 \captionof{table}{角色列表}
 \begin{tabularx}{\linewidth}{@{}P{12mm}P{33mm}P{27mm}Y@{}}
 \toprule 编号 & 角色名称 & 所属部门或系统 & 主要工作 \\
@@ -52,11 +56,13 @@ A-02 & 系统管理员 & 系统管理岗位 & 管理设备、摄像头、视频�
 A-03 & 设备维护人员 & 设备维护岗位 & 检查故障和接口健康，维护设备接入及能力启用条件。\\
 A-04 & 独立边缘计算节点 & 设备接入侧 & 在云端子系统视角，作为外部系统提交候选和证据。\\
 \bottomrule
-\end{tabularx}\endgroup
+\end{tabularx}
+\end{minipage}\par\endgroup
 小车及规划中的边缘节点在总体系统边界内。边缘节点对云端子系统是外部参与者，小车经设备适配入口接入；云端子系统为目标设计。
 
 \subsection{用例分析}
 \begingroup\small
+\noindent\begin{minipage}{\linewidth}
 \captionof{table}{核心功能需求}
 \begin{tabularx}{\linewidth}{@{}P{12mm}P{32mm}Y P{13mm}@{}}
 \toprule 编号 & 需求 & 要求 & 优先级 \\
@@ -72,10 +78,11 @@ FR-08 & 权限与规则配置 & 按值班、管理、维护划分权限，规则
 FR-09 & 移动巡检扩展 & 选择路线并发起巡检，区分受理与实际执行；支持暂停和经自检恢复。 & 应有\\
 FR-10 & 故障诊断与安全 & 显示故障和离线，限制不可用能力；重连先核对状态，禁止自动恢复移动。 & 必须\\
 \bottomrule
-\end{tabularx}\endgroup
+\end{tabularx}
+\end{minipage}\par\endgroup
 
-\clearpage
 \begingroup\small
+\noindent\begin{minipage}{\linewidth}
 \captionof{table}{核心用例列表}
 \begin{tabularx}{\linewidth}{@{}P{15mm}P{37mm}P{29mm}P{11mm}Y@{}}
 \toprule 编号 & 用例名称 & 角色 & 优先 & 描述及对应需求 \\
@@ -91,23 +98,23 @@ UC-06 & 诊断设备故障 & 设备维护人员 & 必须 & 查询故障并维护
 PUC-04 & 上报初筛事件并申请复核 & 独立边缘计算节点 & 必须 & 云端受理，证据齐备后进一步复核（FR-03–FR-05）。\\
 RUC-02 & 登记云端复核任务 & 经 PUC-04 触发 & 必须 & 创建任务或返回已有任务（FR-04）。\\
 \bottomrule
-\end{tabularx}\endgroup
+\end{tabularx}
+\end{minipage}\par\endgroup
 \par\medskip
 编号沿用既有用例的主编号。总体系统图表示对外用户目标；云端图补充边云接口及必要的复核任务登记。表中相同编号的用例只计一次。规则命中、重试和失败处理作为用例内分支。
 
 \topic{用例选择与主要约束}
 选取 PUC-04、UC-04 和 UC-02 编写规约。前两项覆盖安防主线和人工处置，并绘制活动图。后一项用于说明运动许可和异常处理。PUC-04 的受理回执只表示任务已登记，独立 AI 结论和业务告警在异步阶段形成。告警处置应保存真实操作者和时间。
 
-\clearpage
 \subsection{用例建模}
 \reportfig[.65\textheight]{01_usecases}{系统总体用例图}{fig:usecases}
 总体图按监控与告警、设备与配置、移动巡检三个功能组组织；值班、管理和维护人员按岗位边界参与。
 
-\clearpage
 \reportfig[.40\textheight]{02_cloud_usecases}{云端子系统用例图}{fig:cloud}
 PUC-04 指向 RUC-02 的包含关系表示有效申请必须通过任务登记取得可追踪编号。重复申请复用已有任务，换规则版本或明确新一轮可登记新任务。
 
 \begingroup\small
+\noindent\begin{minipage}{\linewidth}
 \captionof{table}{PUC-04 上报初筛事件并申请复核用例规约}
 \begin{tabularx}{\linewidth}{@{}P{23mm}Y@{}}
 \toprule 项目 & 内容 \\
@@ -120,16 +127,16 @@ PUC-04 指向 RUC-02 的包含关系表示有效申请必须通过任务登记�
 异常事件流 & \textbf{E1（S2）} 无效请求，拒绝且不建任务。\textbf{E2（S3）} 保存失败，返回失败，边缘保留申请重送。\textbf{E3（S4）} 证据损坏或到期，记不可判定，转人工复查。\textbf{E4（S5）} 推理失败，记录失败；可授权发起新一轮。\\
 后置条件 & 新受理任务可查询。发生 E3、E4 或 A3 时不生成告警。相同候选与规则已经生成告警时保留该告警及原处置记录。\\
 \bottomrule
-\end{tabularx}\endgroup
+\end{tabularx}
+\end{minipage}\par\endgroup
 
-\clearpage
 \topic{PUC-04 的业务活动}
 图\ref{fig:candidate-flow}沿用表中步骤编号。S3 受理后，云端继续 S4–S7 的异步工作。A2 的等待由证据补传或到期唤醒，回到 S4 再作判断。告警写入是业务结果，浏览器通知可从历史列表补查。
 
 \reportfig[.81\textheight]{03_candidate_activity}{PUC-04 上报初筛事件并申请复核活动图}{fig:candidate-flow}
 
-\clearpage
 \begingroup\small
+\noindent\begin{minipage}{\linewidth}
 \captionof{table}{UC-04 确认与处理告警用例规约}
 \begin{tabularx}{\linewidth}{@{}P{23mm}Y@{}}
 \toprule 项目 & 内容 \\
@@ -142,11 +149,12 @@ PUC-04 指向 RUC-02 的包含关系表示有效申请必须通过任务登记�
 异常事件流 & \textbf{E1（S2）} 无处置权限时拒绝。\textbf{E2（S4）} 内容缺失，或记录已由他人更新，提示补全或刷新，不写入本次处置。\\
 后置条件 & 成功时告警状态与处置记录同步更新；失败时保留此前已提交的结果。\\
 \bottomrule
-\end{tabularx}\endgroup
+\end{tabularx}
+\end{minipage}\par\endgroup
 \reportfig[.48\textheight]{04_alert_activity}{UC-04 确认与处理告警活动图}{fig:alert-flow}
 
-\clearpage
 \begingroup\small
+\noindent\begin{minipage}{\linewidth}
 \captionof{table}{UC-02 执行和控制巡检用例规约}
 \begin{tabularx}{\linewidth}{@{}P{23mm}Y@{}}
 \toprule 项目 & 内容 \\
@@ -159,7 +167,8 @@ PUC-04 指向 RUC-02 的包含关系表示有效申请必须通过任务登记�
 异常事件流 & \textbf{E1（S2）} 无能力、未授权或已有活动任务则拒绝。\textbf{E2（S4–S5）} 定位、通信或运动异常时，按本地安全策略等待并回报，重连先核对状态。\\
 后置条件 & 保留任务结果及最后进度；每台设备至多一个执行中或已暂停的活动任务。\\
 \bottomrule
-\end{tabularx}\endgroup
+\end{tabularx}
+\end{minipage}\par\endgroup
 
 \topic{巡检与安防主线的连接}
 巡检任务在启用时决定采集位置和观察时段。候选仍由视频产生，通过视频流追溯摄像头和设备。没有巡检任务时，监控及事件复核仍可独立完成。开启行驶前，平台必须核对该设备的实际支持范围；来自通信接口的接收回执只记录接收事实。
@@ -167,11 +176,11 @@ PUC-04 指向 RUC-02 的包含关系表示有效申请必须通过任务登记�
 \subsection{数据建模}
 从用例中的名词短语提取候选对象，再用类、职责、协作者（CRC）筛选有稳定业务身份或需要保存历史的对象。将小车建模为移动设备；将边缘节点编号作为设备绑定信息，物理位置由部署图表达。摄像头是采集来源，视频流有自己的会话与状态，候选记录证据索引和一次观察事实，分析任务记录每轮云端结论，告警和处置记录人工流程。界面、控制器和算法实现放在设计模型中。
 
-\clearpage
 \reportfig[.59\textheight]{05_domain}{安防监控与移动巡检核心领域模型}{fig:domain}
 一台移动设备可绑定多个摄像头，一个摄像头可产生多次视频流会话。每个候选属于一个视频流，可关联同一设备的巡检任务。一条候选可多次复核；告警固定关联首次有效复核结果，并允许保留多条处置。每条处置确定一位操作者。
 
 \begingroup\small
+\noindent\begin{minipage}{\linewidth}
 \captionof{table}{核心领域类职责与协作者（CRC）}
 \begin{tabularx}{\linewidth}{@{}P{30mm}YY@{}}
 \toprule 类 & 职责 & 协作者 \\
@@ -184,13 +193,14 @@ PUC-04 指向 RUC-02 的包含关系表示有效申请必须通过任务登记�
 告警记录 & 保存告警来源及当前处置状态。 & 分析任务、告警处置记录。\\
 告警处置记录、系统用户 & 记录操作者、时间和动作，标识访问角色。 & 告警记录、巡检任务。\\
 \bottomrule
-\end{tabularx}\endgroup
+\end{tabularx}
+\end{minipage}\par\endgroup
 
-\clearpage
 \section{非功能需求}
 以下为课程实验拟定的验收目标，适用于受控实验网和固定样本。图表和历史运行记录不用于推算这些指标。实施时记录设备、模型版本、样本组成与起止时间；同一环节的失败样本应计入统计。
 
 \begingroup\small
+\noindent\begin{minipage}{\linewidth}
 \captionof{table}{非功能需求、拟定指标与验证方法}
 \begin{tabularx}{\linewidth}{@{}P{24mm}YY@{}}
 \toprule 质量属性 & 拟定指标与验收标准 & 验证方法及当前状态\\
@@ -202,6 +212,7 @@ PUC-04 指向 RUC-02 的包含关系表示有效申请必须通过任务登记�
 补传可靠性 & 断链 2 分钟，缓存 20 条带证据候选。恢复后 60 秒内全部可查询，重复任务与告警均为 0。 & 逐条核对编号和证据摘要；原型覆盖去重，真实两端补传待测。\\
 权限与安全 & 越权写操作 0 成功；路径中断和重连场景中未经再次授权启动运动的次数为 0。 & 在测试账号场景逐项验证权限；运动以台架或现场授权记录验证，原型只覆盖告警状态。\\
 \bottomrule
-\end{tabularx}\endgroup
+\end{tabularx}
+\end{minipage}\par\endgroup
 \topic{验收记录口径}
 每项验收记录输入、实际输出、结果及所用工具。软件原型可以验证状态与业务分支，摄像头、车辆运动、两级通信及云端推理分别需要对应的运行环境和原始记录。

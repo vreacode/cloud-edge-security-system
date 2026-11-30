@@ -18,7 +18,6 @@
 
 本模块输出带检测框的图像、抓拍 JPEG 和含时间、类别、置信度、框坐标的 JSON。两张样例说明当前检测结果能够在网页展示，不构成不同光照、姿态或遮挡条件下的准确率评估。
 
-\clearpage
 \subsection{核心代码片段}
 \topic{（1）将模型检测转为候选事件}
 代码~\ref{lst:car-detection-events}摘自 \path{nano_rtsp_detect.py}，按检测器阈值和事件类别配置过滤检测，再取出类别名、置信度与四个框坐标。检测器阈值决定哪些目标被保留；它与告警服务中用于自动登记或人工复核分流的 0.60 阈值作用不同，不能混用。安全帽告警通道只接收 \texttt{head} 候选。
@@ -31,5 +30,3 @@
 \lstinputlisting[firstline=199,lastline=225,firstnumber=199,gobble=4,basicstyle=\fontsize{8.2}{10.2}\selectfont\ttfamily,caption={保存候选抓拍及对应 JSON 元数据},label={lst:car-event-evidence}]{code/car_20261129_detector.py}
 
 后续为解决同一目标连续出现造成的重复登记，在事件输出前增加短期目标合并。该改动的规则及自动化验证范围在告警管理模块中说明，不把既有录像写成改动后的专门现场验证。
-
-\clearpage

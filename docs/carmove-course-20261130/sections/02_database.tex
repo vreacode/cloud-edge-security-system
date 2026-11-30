@@ -1,4 +1,3 @@
-\clearpage
 \section{数据库设计}
 \subsection{数据库表设计}
 
@@ -58,7 +57,6 @@ UML 中需要独立查询和保留历史的业务类映射为表，类的标识�
 \end{tabular}
 \end{center}
 
-\clearpage
 \subsection{数据库表的详细清单}
 
 表~\ref{tab:db-user}至表~\ref{tab:db-handling}的“键”列以 PK、FK 分别表示主键、外键。默认值“无”表示写入时必须提供值，“生成”指 \dbid{gen_random_uuid()}。字段规格中，UUID 为 128 位，\dbid{varchar(n)} 的宽度为字符上限，\dbid{char(n)} 为定长，\dbid{timestamptz(3)} 保留毫秒精度。列标“是”的字段至少参与一项所列索引。所列索引采用 B 树，聚集设置为否。
@@ -85,7 +83,6 @@ UML 中需要独立查询和保留历史的业务类映射为表，类的标识�
 \dbindexes{\dbid{pk_mobile_device}（\dbid{id}，主键），\dbid{uk_device_code}（\dbid{device_code}，唯一）。}
 \dbrule{接入服务依据节点身份和绑定的设备编号核验上报来源。设备类型用于选择相应的接入和任务适配方式。}
 
-\clearpage
 \begin{dbfields}{摄像头}{camera}{tab:db-camera}
 摄像头编号\newline \dbid{id} & \dbid{uuid} & 否／生成 & PK & 全局唯一。 & 是\\
 装载设备\newline \dbid{device_id} & \dbid{uuid} & 否／无 & FK & 引用 \dbid{mobile_device.id}。 & 是\\
@@ -109,7 +106,6 @@ UML 中需要独立查询和保留历史的业务类映射为表，类的标识�
 \dbindexes{\dbid{pk_video_stream}（\dbid{id}，主键），\dbid{uk_stream_camera_code}（\dbid{camera_id, stream_code}，唯一）。}
 \dbrule{视频流登记时固定来源摄像头。业务服务由流追溯装载设备，以设备绑定的独立边缘节点核验接入。接入引用仅保存网关配置标识，访问凭据由接入服务独立管理。流关闭后保留登记，以支持候选补传和历史追溯。}
 
-\clearpage
 \begin{dbfields}{巡检任务}{patrol_task}{tab:db-patrol}
 任务编号\newline \dbid{id} & \dbid{uuid} & 否／生成 & PK & 全局唯一。 & 是\\
 执行设备\newline \dbid{device_id} & \dbid{uuid} & 否／无 & FK & 引用 \dbid{mobile_device.id}，创建后固定。 & 是\\
@@ -136,7 +132,6 @@ UML 中需要独立查询和保留历史的业务类映射为表，类的标识�
 \dbindexes{\dbid{pk_detection_event}（\dbid{id}，主键），\dbid{uk_event_stream_no}（\dbid{stream_id, external_event_no}，唯一），\dbid{ix_event_patrol}（\dbid{task_id}，普通）。}
 \dbrule{入库事务沿“视频流—摄像头—设备”校验任务归属。相同视频流和外部事件号的重传返回已有候选；若事件事实不一致则拒绝，保留首次入库记录。登记时可保存已提供的预期摘要，证据补传时先校验文件摘要，核验通过后登记文件引用。相同证据复用已有记录，摘要不一致时拒绝替换。}
 
-\clearpage
 \begin{dbfields}{分析任务}{analysis_task}{tab:db-analysis}
 分析编号\newline \dbid{id} & \dbid{uuid} & 否／生成 & PK & 同次分析的重试复用编号。 & 是\\
 候选事件\newline \dbid{event_id} & \dbid{uuid} & 否／无 & FK & 引用 \dbid{detection_event.id}。 & 是\\
@@ -162,7 +157,6 @@ UML 中需要独立查询和保留历史的业务类映射为表，类的标识�
 \dbindexes{\dbid{pk_alert_record}（\dbid{id}，主键），\dbid{uk_alert_event_rule}（\dbid{event_id, rule_version}，唯一），\dbid{ix_alert_analysis}（\dbid{analysis_id}，普通），\dbid{ix_alert_status_time}（\dbid{status, created_at}，普通）。}
 \dbrule{复合外键 \dbid{(analysis_id, event_id, rule_version)} 引用 \dbid{analysis_task(id, event_id, rule_version)}。创建告警的事务校验分析已完成、结论为确认且规则命中。首次成功写入的来源固定，后续分析命中同一唯一键时沿用已有告警，并保留其人工处置状态。}
 
-\clearpage
 \begin{dbfields}{告警处置记录}{alert_handling}{tab:db-handling}
 处置编号\newline \dbid{id} & \dbid{uuid} & 否／生成 & PK & 唯一且创建后固定。 & 是\\
 所属告警\newline \dbid{alert_id} & \dbid{uuid} & 否／无 & FK & 引用 \dbid{alert_record.id}。 & 是\\
@@ -179,7 +173,6 @@ UML 中需要独立查询和保留历史的业务类映射为表，类的标识�
 
 \endgroup
 
-\clearpage
 \subsection{当前小车原型的实际存储}
 \label{sec:car-storage-current}
 以下对应第三部分实际运行的 \texttt{AlertStore}。已登记数据保存在小车端 \path{confirmed_alerts.sqlite3} 的 \texttt{alerts} 表，和前述九张云端设计表分开。低于 0.60 的候选仅进入待复核文件队列，确认后才写入 SQLite；达到 0.60 的候选自动登记。
@@ -187,7 +180,7 @@ UML 中需要独立查询和保留历史的业务类映射为表，类的标识�
 \noindent\begin{minipage}{\linewidth}
 \captionof{table}{SQLite alerts 表的实际字段与用途}\label{tab:car-sqlite-current}
 \small
-\begin{tabularx}{\linewidth}{@{}P{.35\linewidth}Y@{}}
+\nopagebreak[4]\begin{tabularx}{\linewidth}{@{}P{.35\linewidth}Y@{}}
 \toprule
 字段或字段组 & 实际用途与约束 \\
 \midrule

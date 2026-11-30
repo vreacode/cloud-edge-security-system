@@ -4,7 +4,7 @@
 \noindent\begin{minipage}{\linewidth}
 \captionof{table}{告警存储功能测试记录}\label{tab:car-store-regression}
 \footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\linewidth}{@{}P{.04\linewidth}P{.095\linewidth}YYYP{.08\linewidth}P{.08\linewidth}P{.125\linewidth}P{.07\linewidth}@{}}
+\nopagebreak[4]\begin{tabularx}{\linewidth}{@{}P{.04\linewidth}P{.095\linewidth}YYYP{.08\linewidth}P{.08\linewidth}P{.125\linewidth}P{.07\linewidth}@{}}
 \toprule
 编号 & 功能名称 & 输入内容 & 期望输出 & 输出内容 & 发现问题 & 测试结果 & 测试时间 & 测试人 \\
 \midrule
@@ -24,7 +24,6 @@ S08 & 无效输入拒绝 & 非JPEG、未知类别、置信度1.5 & 三种无效�
 
 这些检查覆盖有效、无效与重复输入的代表情形，但没有给出完整控制流图及独立路径集合，不能声称已满足全部基本路径覆盖。重复上传幂等也不等于真实视频中同一人的跨帧跟踪去重。
 
-\clearpage
 \subsection{Playwright 浏览器操作与失败回归}
 \label{sec:car-browser-demo}
 本例从有效待复核候选这一等价类中取 1 条记录，用 Playwright 操作实际 React 页面：打开看板、查看抓拍、关闭详情、忽略候选，再检查数量。全部 API 由本机模拟响应，抓拍为标注清楚的 SVG 示意图；HTTP 外部请求受拦截，WebSocket 不连接后台。经用户授权，助手于 21:39 在本机启动本次回归，小车不参与。
@@ -34,7 +33,7 @@ S08 & 无效输入拒绝 & 非JPEG、未知类别、置信度1.5 & 三种无效�
 \noindent\begin{minipage}{\linewidth}
 \captionof{table}{模拟接口浏览器功能测试记录}\label{tab:car-browser-mock}
 \footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\linewidth}{@{}P{.04\linewidth}P{.095\linewidth}YYYP{.08\linewidth}P{.08\linewidth}P{.125\linewidth}P{.07\linewidth}@{}}
+\nopagebreak[4]\begin{tabularx}{\linewidth}{@{}P{.04\linewidth}P{.095\linewidth}YYYP{.08\linewidth}P{.08\linewidth}P{.125\linewidth}P{.07\linewidth}@{}}
 \toprule
 编号 & 功能名称 & 输入内容 & 期望输出 & 输出内容 & 发现问题 & 测试结果 & 测试时间 & 测试人 \\
 \midrule
@@ -54,4 +53,3 @@ M01 & 抓拍查看与忽略 & 模拟候选0.44；待复核1、登记0 & 抓拍�
 用户首次运行在创建页面前因缺少 Playwright FFmpeg 失败，属于录屏依赖问题。安装匹配版本并增加空白页录屏预检后，助手首轮回归发现 HTML 的外部字体请求触发隔离断言；业务操作已完成，但该轮仍判失败。随后在测试中本地响应字体样式、使用系统字体，保留隔离检查，再完整重跑通过；未改业务预期。两次失败的原目录均保留。
 
 成功日志、四张截图、逐项 JSON、JUnit、源码及约 24 秒的原始录像见 \path{evidence/course_browser_20261129/}。本例是浏览器功能检查，不能替代真实后端持久化、识别准确率或云端完整链路验证；通过只说明本例未发现偏差。
-\clearpage
