@@ -1,0 +1,27 @@
+\subsection{真实小车候选到独立电脑端AI复核}
+\label{sec:cloud-review-test}
+本轮由成员1提供现场站位并完成网络准备，Codex执行隔离脚本。小车静止，2026年11月30日19:32:28从正在运行的彩色相机桥取得一帧640$\times$480真实JPEG。兼容处理失败后复用此帧完成边缘推理；原图及失败日志均保留。电脑随后接收相同JPEG并重新推理，不使用固定模拟结论。
+
+\noindent\begin{minipage}{\linewidth}
+\captionof{table}{真实候选、独立复核及告警读回测试记录}\label{tab:cloud-review-live}
+\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}P{.04\linewidth}P{.095\linewidth}YYYP{.08\linewidth}P{.08\linewidth}P{.125\linewidth}P{.07\linewidth}@{}}
+\toprule 编号 & 功能名称 & 输入内容 & 期望输出 & 输出内容 & 发现问题 & 测试结果 & 测试时间 & 测试人\\
+\midrule
+C02 & 实拍候选到二次AI复核 & 同帧JPEG；边缘head 0.9058；P2WLAN传输 & 独立判head；自动告警1条且读回一致；沿用2000 ms目标 & 复核head 0.9058；auto记录1条；摘要和编号一致；2036.418 ms & HTTP直推超时；自定时限超36.418 ms & 正确性通过；时限未达 & \mbox{2026-11-30}\newline19:34:58--19:35:00 & Codex；成员1现场配合\\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+
+事件编号：\path{car-a5bee56e8caa4c4dad1ea7ae573dea1d}。\par
+告警编号：\path{adef03e2d01d64e2cbcfdf4c9bd34dfd}。\par
+边缘置信度0.9057787657、电脑置信度0.9057788253，目标框均为$(257,62,331,158)$。SQLite记录使用电脑复核置信度，登记方式\texttt{auto}；HTTP返回200，JPEG摘要、事件摘要与读回告警内容均核对一致。
+
+\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=.56\linewidth,height=.24\textheight,keepaspectratio]{figures/cloud_review_live.jpg}
+\captionof{figure}{本轮小车采集并用于两端推理的原始JPEG}\label{fig:cloud-review-live}
+\end{minipage}
+
+\noindent\textbf{耗时与边界}\quad 小车单次推理1080.071 ms，电脑推理211.439 ms；SCP传输1736.326 ms，电脑本机HTTP复核及读回297.831 ms，传输起至读回结束合计2036.418 ms。各分段采用所在进程的单调时钟，不能用跨机墙上时钟相减替代。该合计不含此前采集、模型冷启动和兼容排查；从原图采集至最终结果实际跨越约151.846秒，包含调试与人工衔接，未据此宣称实时自动流水线达标。2000 ms沿用C01自定目标，不是指导书规定值；本次未达目标，也不满足需求中20组样本的正式复核及时性验收。
+
+\noindent\textbf{证据与判断}\quad 原始资料见\path{evidence/cloud_ai_review_20261130/}：候选JSON、JPEG、两次真实识别、回执、SQLite读回、两端日志及源码摘要。直接HTTP上报未成功；本次打通的是P2WLAN上的SSH/SCP传输加电脑本机HTTP复核。复核使用相同模型，不能证明模型准确率提升；未验证无人值守持续上报、告警推送、断线重传和人工确认入库现场操作。结果JSON中的\texttt{passed}仅表示内容正确性，及时性另由\texttt{transfer\_timeliness\_passed=false}记录，不能合并成全部通过。
