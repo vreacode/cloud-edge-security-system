@@ -23,3 +23,7 @@ Linux / macOS：`latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdi
 本次只编译与核查发布材料，没有代替使用者重跑正式测试。
 
 发布文本统一 LF，并清理检测器摘录的行尾空格；代码摘录仅用于解释报告，不是独立运行包。可运行实验模块与对应源码哈希见 CarMove 仓库。
+
+## 下一步准备（尚未记为通过）
+
+已准备[一条模拟边缘事件到本机模拟云端告警的脚本](https://github.com/vreacode/carmove/tree/course-20261130-testing/course-experiments/carmove-20261130/edge-cloud-demo)。开发检查已完成，待用户执行并核对证据后再补入PDF；现有正式测试统计保持原样。该实验不等同于跨机器或公网云端AI验收。
