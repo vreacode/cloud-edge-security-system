@@ -1,23 +1,23 @@
-\section{当前小车原型的置信度边界值测试}
+\subsection{置信度分流功能的边界值测试}
 \label{sec:car-boundary-test}
-\subsection{测试方法与执行环境}
-本组将第五讲现代测试实践中的测试金字塔和自动化测试方法用于小车告警模块，选择底层组件测试，并采用黑盒边界值分析。针对 0.60 分流阈值，取阈值下方、等于阈值和阈值上方的 0.59、0.60、0.61 三个代表输入，检查实际 \texttt{AlertStore.ingest} 的返回结果及持久化结果。
+\subsubsection{测试方法与执行环境}
+本组将第五讲现代测试实践中的测试金字塔和自动化测试方法用于小车告警模块，对告警分流功能采用黑盒边界值分析。针对 0.60 分流阈值，取阈值下方、等于阈值和阈值上方的 0.59、0.60、0.61 三个代表输入，检查实际 \texttt{AlertStore.ingest} 的返回结果及持久化结果。
 
-2026 年 11 月 29 日 15:35:52，主测成员1在 Windows PowerShell 中通过 SSH 手动启动小车端脚本。运行环境为 Python 3.10.12、pytest 6.2.5。每例使用独立临时目录、模拟 \texttt{head} 候选和合成 JPEG 字节，不调用运动控制或视频接口，不向生产告警库写入测试记录。脚本除检查接口返回外，还直接查询临时 SQLite 的记录与登记方式，并统计待复核 JSON、JPEG 文件。
+2026 年 11 月 29 日 15:35:52，成员1在 Windows PowerShell 中通过 SSH 手动启动小车端脚本。运行环境为 Python 3.10.12、pytest 6.2.5。每例使用独立临时目录、模拟 \texttt{head} 候选和合成 JPEG 字节，不调用运动控制或视频接口，不向生产告警库写入测试记录。脚本除检查接口返回外，还直接查询临时 SQLite 的记录与登记方式，并统计待复核 JSON、JPEG 文件。
 
-\subsection{输入、预期与实际结果}
+\subsubsection{输入、预期与实际结果}
 表~\ref{tab:car-confidence-boundary}列出三条用例。三个用例分别创建自己的临时数据库，因此“1 条已登记”是该例的局部结果，不能将其解释为网页生产记录由 46 条增加到 48 条。
 
 \noindent\begin{minipage}{\linewidth}
-\captionof{table}{0.60 阈值的边界值测试记录（用户手动执行）}\label{tab:car-confidence-boundary}
-\small\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\linewidth}{@{}P{.07\linewidth}P{.09\linewidth}YYP{.08\linewidth}@{}}
+\captionof{table}{置信度分流功能测试记录}\label{tab:car-confidence-boundary}
+\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}P{.04\linewidth}P{.095\linewidth}YYYP{.08\linewidth}P{.08\linewidth}P{.125\linewidth}P{.07\linewidth}@{}}
 \toprule
-编号 & 置信度 & 预期输出 & 实际输出 & 结果 \\
+编号 & 功能名称 & 输入内容 & 期望输出 & 输出内容 & 发现问题 & 测试结果 & 测试时间 & 测试人 \\
 \midrule
-T01 & 0.59 & 待复核 1；JSON、JPEG 各 1；已登记 0 & 与预期一致，未写入已登记表 & 通过 \\
-T02 & 0.60 & 待复核 0；已登记 1；方式为 auto & 与预期一致，无待复核文件 & 通过 \\
-T03 & 0.61 & 待复核 0；已登记 1；方式为 auto & 与预期一致，无待复核文件 & 通过 \\
+T01 & 置信度分流 & \texttt{head}，置信度0.59 & 待复核1；JSON、JPEG各1；登记0 & 待复核1；JSON、JPEG各1；登记0 & 未见偏差 & 通过 & \mbox{2026-11-29}\newline15:35:52 & 成员1 \\
+T02 & 置信度分流 & \texttt{head}，置信度0.60 & 待复核0；登记1；方式auto & 待复核0；登记1；方式auto & 未见偏差 & 通过 & \mbox{2026-11-29}\newline15:35:52 & 成员1 \\
+T03 & 置信度分流 & \texttt{head}，置信度0.61 & 待复核0；登记1；方式auto & 待复核0；登记1；方式auto & 未见偏差 & 通过 & \mbox{2026-11-29}\newline15:35:52 & 成员1 \\
 \bottomrule
 \end{tabularx}
 \end{minipage}
@@ -32,7 +32,7 @@ T03 & 0.61 & 待复核 0；已登记 1；方式为 auto & 与预期一致，无�
 
 本组的基础阻断条件为：任一断言失败时，pytest 返回非零退出码，运行脚本将该退出码原样返回；三项通过则本组检查通过。目前完成的是可重复执行的测试脚本，尚未将其接入 CI/CD 流水线，不能据此声称完整质量门禁已经部署。
 
-\subsection{证据与验证边界}
+\subsubsection{证据与验证边界}
 执行截图见图~\ref{fig:car-confidence-run}，原始结果保存在 \path{evidence/course_confidence_20261129/}，包含运行日志、JUnit、T01 至 T03 的 JSON 和退出码。可复现脚本随报告保存为 \path{code/course_confidence_boundary_test.py} 与 \path{code/run_confidence_boundary_course.sh}。
 
 本组属于告警存储组件验证，模拟的是检测器输出后的候选，不包含模型推理、网页交互或端到端视频链路。测试的目的在于用边界输入暴露实现与预期之间的偏差；三项通过仅表示这三个场景未发现偏差，不能证明系统不存在其他缺陷，也不表示模型准确率、误报率或多人跟踪效果已达到要求。后续若发现偏差，应先复现并定位，修复后重跑对应反例及相关回归用例，再确认结果。“安全帽拿在手里是否算已佩戴”等业务判断仍需要结合现场证据人工确认。

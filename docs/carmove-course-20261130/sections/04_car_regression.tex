@@ -1,38 +1,53 @@
-\section{当前告警存储的既有用例回归}
-2026 年 11 月 29 日 20:27:57，主测成员1通过 SSH 执行既有的 8 项 \texttt{AlertStore} 测试。每例使用合成 JPEG、模拟候选及独立临时 SQLite，不读取生产告警库。按输入等价类与关键处理分支整理如下，实际断言均通过。
+\subsection{当前告警存储的既有用例回归}
+2026 年 11 月 29 日 20:27:57，成员1通过 SSH 执行既有的 8 项 \texttt{AlertStore} 测试。每例使用合成 JPEG、模拟候选及独立临时 SQLite，不读取生产告警库。按输入等价类与关键处理分支整理如下，实际断言均通过。
 
 \noindent\begin{minipage}{\linewidth}
-\captionof{table}{既有告警存储用例的输入与结果}\label{tab:car-store-regression}
-\small\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\linewidth}{@{}P{.06\linewidth}YYP{.08\linewidth}@{}}
-\toprule 编号 & 输入或操作 & 预期与实际输出 & 结果 \\
+\captionof{table}{告警存储功能测试记录}\label{tab:car-store-regression}
+\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}P{.04\linewidth}P{.095\linewidth}YYYP{.08\linewidth}P{.08\linewidth}P{.125\linewidth}P{.07\linewidth}@{}}
+\toprule
+编号 & 功能名称 & 输入内容 & 期望输出 & 输出内容 & 发现问题 & 测试结果 & 测试时间 & 测试人 \\
 \midrule
-S01 & \texttt{head}，置信度 0.59 & 待复核文件保留，已登记为 0 & 通过 \\
-S02 & \texttt{head}，置信度 0.60 & 自动登记 1 条，无待复核文件 & 通过 \\
-S03 & 对同一候选确认两次 & 人工登记仅 1 条，重复确认不增行 & 通过 \\
-S04 & 忽略待复核候选 & 待复核移除，数据库不新增记录 & 通过 \\
-S05 & \texttt{helmet}，置信度 0.99 & 不产生未佩戴候选或告警 & 通过 \\
-S06 & 重复上传相同候选 & 返回相同编号，队列仅保留 1 条 & 通过 \\
-S07 & 旧抓拍时间、新接收时间 & 按接收时间可查询到新消息 & 通过 \\
-S08 & 非 JPEG、未知类别、置信度 1.5 & 三种无效输入均被校验拒绝 & 通过 \\
+S01 & 低置信度保存 & \texttt{head}，置信度0.59 & 保留待复核文件；登记0 & 待复核文件保留；登记0 & 未见偏差 & 通过 & \mbox{2026-11-29}\newline20:27:57 & 成员1 \\
+S02 & 阈值自动登记 & \texttt{head}，置信度0.60 & 自动登记1；无待复核文件 & 自动登记1；无待复核文件 & 未见偏差 & 通过 & \mbox{2026-11-29}\newline20:27:57 & 成员1 \\
+S03 & 重复确认 & 同一候选人工确认两次 & 人工登记仅1条；不重复入库 & 人工登记1条；重复确认不增行 & 未见偏差 & 通过 & \mbox{2026-11-29}\newline20:27:57 & 成员1 \\
+S04 & 忽略候选 & 忽略一条待复核候选 & 移除候选；数据库不新增 & 候选移除；数据库未新增 & 未见偏差 & 通过 & \mbox{2026-11-29}\newline20:27:57 & 成员1 \\
+S05 & 佩戴类别过滤 & \texttt{helmet}，置信度0.99 & 不产生未佩戴候选或告警 & 未产生未佩戴候选或告警 & 未见偏差 & 通过 & \mbox{2026-11-29}\newline20:27:57 & 成员1 \\
+S06 & 重复上传 & 重复上传相同候选 & 编号一致；队列仅保留1条 & 编号一致；队列仅保留1条 & 未见偏差 & 通过 & \mbox{2026-11-29}\newline20:27:57 & 成员1 \\
+S07 & 消息时间 & 旧抓拍时间、新接收时间 & 按接收时间可查询新消息 & 按接收时间查询到新消息 & 未见偏差 & 通过 & \mbox{2026-11-29}\newline20:27:57 & 成员1 \\
+S08 & 无效输入拒绝 & 非JPEG、未知类别、置信度1.5 & 三种无效输入均拒绝 & 三种输入均被校验拒绝 & 未见偏差 & 通过 & \mbox{2026-11-29}\newline20:27:57 & 成员1 \\
 \bottomrule
 \end{tabularx}
 \end{minipage}
 
-终端为 \texttt{8 passed in 0.23s}，退出码 0；同次 JUnit 记录 tests=8、failures=0、errors=0。日志、用户截图与源码哈希保存在 \path{evidence/course_store_20261129/}。表中编号为报告整理编号，具体测试函数名以 JUnit 为准。S01、S02 与边界值组有重叠，不把两组简单相加解释为互不重复的业务覆盖。
+终端为 \texttt{8 passed in 0.23s}，退出码 0；同次 JUnit 记录 tests=8、failures=0、errors=0。日志、用户截图与源码哈希保存在 \path{evidence/course_store_20261129/}。表中时间为该组运行的开始时间，非逐例独立计时；编号为报告整理编号，具体测试函数名以 JUnit 为准。S01、S02 与边界值组有重叠，不把两组简单相加解释为互不重复的业务覆盖。
 
 这些检查覆盖有效、无效与重复输入的代表情形，但没有给出完整控制流图及独立路径集合，不能声称已满足全部基本路径覆盖。重复上传幂等也不等于真实视频中同一人的跨帧跟踪去重。
 
 \clearpage
-\section{Playwright 浏览器操作与失败回归}
+\subsection{Playwright 浏览器操作与失败回归}
 \label{sec:car-browser-demo}
 本例从有效待复核候选这一等价类中取 1 条记录，用 Playwright 操作实际 React 页面：打开看板、查看抓拍、关闭详情、忽略候选，再检查数量。全部 API 由本机模拟响应，抓拍为标注清楚的 SVG 示意图；HTTP 外部请求受拦截，WebSocket 不连接后台。经用户授权，助手于 21:39 在本机启动本次回归，小车不参与。
 
 输入为 \texttt{head}、置信度 0.44、待复核 1 条、已登记 0 条。预期为抓拍可见、忽略请求恰好 1 次、待复核降为 0、已登记仍为 0；逐项实际输出与预期一致。最终 \texttt{1 passed (26.8s)}，退出码 0；JUnit 为 tests=1、failures=0、errors=0。图~\ref{fig:course-browser-result}展示其中两个步骤。
 
+\noindent\begin{minipage}{\linewidth}
+\captionof{table}{模拟接口浏览器功能测试记录}\label{tab:car-browser-mock}
+\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}P{.04\linewidth}P{.095\linewidth}YYYP{.08\linewidth}P{.08\linewidth}P{.125\linewidth}P{.07\linewidth}@{}}
+\toprule
+编号 & 功能名称 & 输入内容 & 期望输出 & 输出内容 & 发现问题 & 测试结果 & 测试时间 & 测试人 \\
+\midrule
+M01 & 抓拍查看与忽略 & 模拟候选0.44；待复核1、登记0 & 抓拍可见；忽略1次；待复核0、登记0 & 抓拍可见；忽略1次；待复核0、登记0 & 环境依赖与字体隔离问题修正后通过 & 通过 & \mbox{2026-11-29}\newline21:39 & Codex \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+
+本项为经成员1授权的助手执行，测试人栏标注Codex，与成员1运行的真实网页测试分别记录。
+
 \noindent\begin{minipage}{\linewidth}\centering
-\includegraphics[width=.73\linewidth]{figures/course_browser_detail.png}\par\smallskip
-\includegraphics[width=.73\linewidth]{figures/course_browser_after.png}
+\includegraphics[width=.58\linewidth]{figures/course_browser_detail.png}\par\smallskip
+\includegraphics[width=.58\linewidth]{figures/course_browser_after.png}
 \captionof{figure}{本地模拟接口下查看抓拍及忽略后的待复核归零；非实车画面}\label{fig:course-browser-result}
 \end{minipage}
 
