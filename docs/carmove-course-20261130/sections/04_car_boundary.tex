@@ -22,6 +22,12 @@ T03 & 0.61 & 待复核 0；已登记 1；方式为 auto & 与预期一致，无�
 \end{tabularx}
 \end{minipage}
 
+\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=.92\linewidth,height=.25\textheight,keepaspectratio,trim=0bp 282bp 0bp 180bp,clip]{figures/course_confidence_boundary_passed.png}
+\captionof{figure}{通过SSH执行T01—T03的终端结果}\label{fig:car-confidence-run}
+\end{minipage}
+
+
 终端输出为 \texttt{3 passed in 0.12s}，退出码为 0；JUnit 文件记录 tests=3、failures=0、errors=0。逐例 JSON 中的 expected 与 actual 一致，均标记 passed=true。该结果验证了 0.60 被包含在自动登记分支中，避免把“大于等于”误写为严格“大于”。
 
 本组的基础阻断条件为：任一断言失败时，pytest 返回非零退出码，运行脚本将该退出码原样返回；三项通过则本组检查通过。目前完成的是可重复执行的测试脚本，尚未将其接入 CI/CD 流水线，不能据此声称完整质量门禁已经部署。
@@ -30,13 +36,3 @@ T03 & 0.61 & 待复核 0；已登记 1；方式为 auto & 与预期一致，无�
 执行截图见图~\ref{fig:car-confidence-run}，原始结果保存在 \path{evidence/course_confidence_20261129/}，包含运行日志、JUnit、T01 至 T03 的 JSON 和退出码。可复现脚本随报告保存为 \path{code/course_confidence_boundary_test.py} 与 \path{code/run_confidence_boundary_course.sh}。
 
 本组属于告警存储组件验证，模拟的是检测器输出后的候选，不包含模型推理、网页交互或端到端视频链路。测试的目的在于用边界输入暴露实现与预期之间的偏差；三项通过仅表示这三个场景未发现偏差，不能证明系统不存在其他缺陷，也不表示模型准确率、误报率或多人跟踪效果已达到要求。后续若发现偏差，应先复现并定位，修复后重跑对应反例及相关回归用例，再确认结果。“安全帽拿在手里是否算已佩戴”等业务判断仍需要结合现场证据人工确认。
-
-\clearpage
-\begin{landscape}
-\topic{第一组测试的用户执行截图}
-\noindent\begin{minipage}{\linewidth}\centering
-\includegraphics[width=.98\linewidth,height=.79\textheight,keepaspectratio,trim=0bp 282bp 0bp 180bp,clip]{figures/course_confidence_boundary_passed.png}
-\captionof{figure}{用户通过 SSH 执行 T01—T03：输入、预期、实际、3 项通过及退出码 0}\label{fig:car-confidence-run}
-\end{minipage}
-\end{landscape}
-\clearpage

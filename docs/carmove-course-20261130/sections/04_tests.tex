@@ -39,7 +39,7 @@ C07 & 已确认告警，以旧版本提交关闭 & 拒绝旧版本，处置状�
 
 \clearpage
 \section{历史原型功能测试}
-以页面可提交的输入和用户可见结果划分等价类。证据分为就绪和未就绪，模拟复核分为确认、排除和不可判定，关闭说明分为有效文字和仅空白。测试另取历史 MP4，以播放进度和跳转位置验证回放结果。表~\ref{tab:test-functional}记录各代表用例。
+以页面可提交的输入和用户可见结果划分等价类。证据分为就绪和未就绪，模拟复核分为确认、排除和不可判定，关闭说明分为有效文字和仅空白。表~\ref{tab:test-functional}记录各代表用例。
 
 \noindent\begin{minipage}{\linewidth}
 \captionof{table}{巡检控制台功能测试记录}\label{tab:test-functional}
@@ -53,17 +53,9 @@ F02 & 证据门限 & 证据未就绪，提交模拟复核 & 候选待补证据�
 F03 & 确认与处置 & 复核确认，先填空白再填有效说明 & 先确认告警，空白不准提交，有效说明允许归档 & 待确认转处置中及已归档，显示填写的说明 & 无 & 通过 & 10:54:09 \\
 F04 & 模拟复核 & 证据就绪，选择排除候选 & 标记已排除，告警为 0 & 已排除，告警为 0 & 无 & 通过 & 10:54:14 \\
 F05 & 模拟复核 & 证据就绪，选择不可判定 & 标记不可判定，告警为 0 & 不可判定，告警为 0 & 无 & 通过 & 10:54:16 \\
-F06 & 视频演示 & 选择归档 MP4，播放后拖进度 & 能播放并定位到 3 秒 & 成功播放 8 秒样例，跳转到 3 秒 & 无 & 通过 & 10:54:19 \\
 \bottomrule
 \end{tabularx}
 \par\smallskip\raggedright 测试人（各项）为 Codex 自动验证。测试日期 2026-11-17，表内为各用例开始时间。
-\end{minipage}
-
-历史录像播放界面见图~\ref{fig:test-video}。该历史测试从静态站点读取录像，候选和告警由当时的浏览器会话维护。
-
-\noindent\begin{minipage}{\linewidth}\centering
-\includegraphics[width=.93\linewidth,height=.30\textheight,keepaspectratio]{figures/impl_console_video.png}
-\captionof{figure}{Chrome中播放归档样例并定位到3秒}\label{fig:test-video}
 \end{minipage}
 
 \subsection{既有小车代码的补充回归}
