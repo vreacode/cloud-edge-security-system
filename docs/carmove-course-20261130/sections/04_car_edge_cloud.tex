@@ -1,0 +1,30 @@
+\clearpage
+\section{一条事件的本机模拟云端链路}
+\label{sec:car-edge-cloud}
+按指导书第8页题目13补充小规模链路实验。发送端与接收端均在同一台电脑，发送端产生一条模拟 \texttt{head} 候选，通过真实 HTTP 提交；接收端复用现有 \texttt{AlertStore.ingest}，将告警写入本次专用 SQLite，再经 HTTP 读回。未连接小车或公网，也未运行识别模型。
+
+\noindent\begin{minipage}{\linewidth}
+\captionof{table}{模拟云端链路测试记录（按指导书表4-2字段）}\label{tab:car-edge-cloud}
+\small\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\linewidth}{@{}P{.17\linewidth}Y@{}}
+\toprule 项目 & 记录 \\
+\midrule
+编号／功能名称 & C01／模拟事件发送、云端告警入库与读回。 \\
+输入内容 & 模拟 \texttt{head} 候选，置信度0.89，目标框[10,20,80,120]；阈值0.60，使用JPEG字节夹具。 \\
+期望输出 & HTTP 200；自动登记1条；源事件、类别、置信度、目标框、编号关系一致；本次单次耗时不超过2000 ms。 \\
+输出内容 & 200，\texttt{auto\_registered}，SQLite中1条 \texttt{auto} 记录；字段及编号关系一致；31.186 ms。 \\
+发现问题 & 本次用户执行未发现预期与实际偏差；框坐标10与10.0按数值相等核对。 \\
+测试结果 & \texttt{C01 PASSED}，退出码0，正确性及本次及时性目标均满足。 \\
+测试时间 & 2026-11-30 14:18:13（北京时间；原JSON时间以UTC记录）。 \\
+测试人 & 用户亲自执行；姓名由本人在提交前补全。 \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+
+\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,height=.25\textheight,keepaspectratio]{figures/course_edge_cloud_passed.png}
+\captionof{figure}{用户执行一条模拟事件链路后的终端结果}\label{fig:car-edge-cloud}
+\end{minipage}
+
+\noindent\textbf{核对与边界}\quad 已核对发送与接收JSON、回执、SQLite读回、源码哈希及退出码，原始结果保存在 \path{evidence/course_edge_cloud_20261130/}。耗时由发送侧单一单调时钟测量，从生成候选前到告警读回结束；2000 ms为本实验自定目标，不是指导书指标。31.186 ms只代表该次本机样本，不是公网时延或视频端到端延迟。JPEG仅为存储校验字节，不能解码为现场抓拍；本项验证模拟事件传输和告警形成，不验证云端AI推理、识别精度、跨机器部署或长期稳定性。
+\clearpage
