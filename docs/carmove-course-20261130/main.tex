@@ -1,0 +1,88 @@
+% !TeX program = xelatex
+\documentclass[UTF8,fontset=none,zihao=-4]{ctexart}
+\usepackage[a4paper,top=20mm,bottom=20mm,left=21mm,right=21mm]{geometry}
+\usepackage{fontspec,graphicx,longtable,booktabs,array,tabularx,caption,lscape,listings,xcolor,hyperref}
+% XeTeX: rotate the page view as well as the lscape content.
+\newif\ifreportlandscape
+\let\reportoriginallandscape\landscape
+\let\reportoriginalendlandscape\endlandscape
+\renewcommand{\landscape}{\clearpage\global\reportlandscapetrue\reportoriginallandscape}
+\renewcommand{\endlandscape}{\reportoriginalendlandscape\global\reportlandscapefalse}
+\AddToHook{shipout/background}{\ifreportlandscape\special{pdf:put @thispage <</Rotate 90>>}\fi}
+\IfFontExistsTF{SimSun}{
+  \setCJKmainfont[BoldFont=SimHei,ItalicFont=SimSun,SlantedFont=SimSun]{SimSun}
+  \setCJKsansfont{SimHei}
+  \setCJKmonofont[BoldFont=SimHei,ItalicFont=SimSun,SlantedFont=SimSun]{SimSun}
+}{
+  \setCJKmainfont[BoldFont=FandolHei-Bold,ItalicFont=FandolSong-Regular,SlantedFont=FandolSong-Regular]{FandolSong-Regular}
+  \setCJKsansfont{FandolHei-Regular}
+  \setCJKmonofont{FandolSong-Regular}
+}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{\setmonofont{Latin Modern Mono}}
+\providecommand{\heiti}{\sffamily}
+\ctexset{
+ section={format=\heiti\large,number={\arabic{section}.},aftername={\quad},beforeskip=1.1ex,afterskip=.7ex},
+ subsection={format=\heiti\normalsize,beforeskip=.9ex,afterskip=.6ex},
+ subsubsection={format=\heiti\normalsize,beforeskip=.8ex,afterskip=.5ex}
+}
+\hypersetup{hidelinks,pdftitle={CarMove 软件工程实验报告（GitHub公开版）},pdfauthor={},bookmarksnumbered=true}
+\pagestyle{plain} % 无页眉，仅保留页码
+\setlength{\parindent}{2em}
+\setlength{\parskip}{2pt}
+\linespread{1.12}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\LTpre}{5pt}\setlength{\LTpost}{6pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\AddToHook{env/tabularx/after}{\par}
+\captionsetup{font=small,labelfont=normalfont,labelsep=quad,skip=5pt,hypcap=false}
+\renewcommand{\arraystretch}{1.16}
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+\newcounter{reportpart}
+\newcommand{\reportpart}[1]{%
+ \clearpage\stepcounter{reportpart}\setcounter{section}{0}\setcounter{figure}{0}\setcounter{table}{0}%
+ \phantomsection\addcontentsline{toc}{part}{\Chinese{reportpart}、#1}%
+ \begin{center}{\heiti\zihao{3}\Chinese{reportpart}、#1}\end{center}\vspace{2pt}}
+\renewcommand{\thefigure}{\arabic{reportpart}-\arabic{figure}}
+\renewcommand{\thetable}{\arabic{reportpart}-\arabic{table}}
+\renewcommand{\theHsection}{\arabic{reportpart}.\arabic{section}}
+\renewcommand{\theHsubsection}{\theHsection.\arabic{subsection}}
+\renewcommand{\theHsubsubsection}{\theHsubsection.\arabic{subsubsection}}
+\renewcommand{\theHfigure}{\arabic{reportpart}.\arabic{figure}}
+\renewcommand{\theHtable}{\arabic{reportpart}.\arabic{table}}
+\newcommand{\topic}[1]{\par\addvspace{5pt}\noindent{\heiti #1}\par\nobreak}
+\newcommand{\codepath}[1]{{\small\path{#1}}}
+\newcommand{\src}[1]{\textsf{#1}}
+\newcommand{\reportfig}[4][.61\textheight]{%
+ \par\noindent\begin{minipage}{\linewidth}\centering
+ \includegraphics[width=.98\linewidth,height=#1,keepaspectratio]{figures/#2.pdf}
+ \captionof{figure}{#3}\label{#4}\end{minipage}\par\vspace{3pt}}
+\lstset{language=Python,basicstyle=\footnotesize\ttfamily,columns=fullflexible,keepspaces=true,
+ breaklines=true,breakatwhitespace=false,showstringspaces=false,numbers=left,numberstyle=\tiny,
+ numbersep=7pt,tabsize=4,aboveskip=6pt,belowskip=6pt,frame=none,
+ commentstyle=\normalfont\color{black!70},stringstyle=\normalfont}
+
+% Public edition omits local photos and original test screenshots.
+\let\privateoriginalincludegraphics\includegraphics
+\renewcommand{\includegraphics}[2][]{%
+  \IfFileExists{#2}{\privateoriginalincludegraphics[#1]{#2}}{%
+    \fbox{\begin{minipage}[c][32mm][c]{.88\linewidth}\centering\small
+    GitHub公开版未附本地截图或实拍。\\完整证据保留于课程实验本地档案。
+    \end{minipage}}}}
+
+\begin{document}
+\input{sections/00_cover}
+\tableofcontents
+\input{sections/01_requirements}
+\input{sections/02_design}
+\input{sections/02_database}
+\input{sections/03_implementation}
+\input{sections/04_tests}
+\input{sections/05_summary}
+\end{document}

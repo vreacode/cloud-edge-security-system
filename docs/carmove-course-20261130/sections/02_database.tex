@@ -1,0 +1,206 @@
+\clearpage
+\section{数据库设计}
+\subsection{数据库表设计}
+
+本节前半部分给出目标云端的 PostgreSQL 关系模型，尚未部署建表或迁移。当前小车原型实际使用 SQLite 的 alerts 表保存已登记告警，待复核候选与已读状态分别保存为文件。两种存储分别对应目标设计与当前实现，不混用表名或字段；本节末尾给出当前原型的存储对应。
+
+UML 中需要独立查询和保留历史的业务类映射为表，类的标识映射为主键，简单属性映射为列。移动设备可挂载多个摄像头，摄像头可提供多路视频流，每路视频流可产生多个检测候选事件。这些一对多关联在“多”端保存外键。巡检任务关联执行设备和请求人，候选按视频流确定来源，可关联当时的巡检任务。每个候选可派生多次分析，每个候选与指定规则版本至多产生一条告警，每条告警可追加多条处置记录。
+
+小车的设备身份和接入属性保存在移动设备表，设备类型为 car。设备绑定的独立边缘节点通过外部编号引用接入配置。巡检路线及点位作为任务的不可变快照，规则和模型以不可变版本标识引用配置，一份候选证据通过对象引用与摘要登记。
+
+\begingroup
+\captionsetup{hypcap=false}
+\newcommand{\dbid}[1]{{\footnotesize\ttfamily\detokenize{#1}}}
+\newenvironment{dbfields}[3]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}
+  \captionof{table}{#1（\dbid{#2}）}\label{#3}
+  \small\renewcommand{\arraystretch}{1.06}\setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}
+    >{\raggedright\arraybackslash}p{\dimexpr .195\linewidth-5pt\relax}
+    >{\raggedright\arraybackslash}p{\dimexpr .172\linewidth-5pt\relax}
+    >{\raggedright\arraybackslash}p{\dimexpr .145\linewidth-5pt\relax}
+    >{\centering\arraybackslash}p{\dimexpr .092\linewidth-5pt\relax}
+    >{\raggedright\arraybackslash}p{\dimexpr .326\linewidth-5pt\relax}
+    >{\centering\arraybackslash}p{\dimexpr .070\linewidth-5pt\relax}@{}}
+  \toprule
+  \textbf{字段中文／英文名} & \textbf{类型与规格} & \textbf{可空／默认值} &
+  \textbf{键} & \textbf{取值约束} & \textbf{索引}\\
+  \midrule
+}{%
+  \bottomrule
+  \end{tabular}\end{minipage}\par
+}
+\newcommand{\dbindexes}[1]{\par\smallskip\noindent{\small\raggedright\textbf{索引}\quad #1\par}}
+\newcommand{\dbrule}[1]{\par\smallskip\noindent{\small #1\par}}
+
+表~\ref{tab:db-tables}列出九张表。独立边缘节点负责接入、汇聚和上报，移动设备负责采集与执行。数据库保存两者的绑定关系以校验数据来源，并限制删除已被外键引用的记录。
+
+\begin{center}
+\captionof{table}{数据库表名清单}\label{tab:db-tables}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}c
+  >{\raggedright\arraybackslash}p{.19\linewidth}
+  >{\raggedright\arraybackslash}p{.23\linewidth}
+  >{\raggedright\arraybackslash}p{.45\linewidth}@{}}
+\toprule
+\textbf{序号} & \textbf{中文表名} & \textbf{英文表名} & \textbf{表功能说明}\\
+\midrule
+1 & 系统用户 & \dbid{system_user} & 保存登录账号、角色和启停状态。\\
+2 & 移动设备 & \dbid{mobile_device} & 登记小车的设备身份和边缘节点绑定。\\
+3 & 摄像头 & \dbid{camera} & 登记摄像头及其装载设备。\\
+4 & 视频流 & \dbid{video_stream} & 登记摄像头提供的流及预览接入信息。\\
+5 & 巡检任务 & \dbid{patrol_task} & 保存执行设备、路线快照、请求人和执行状态。\\
+6 & 检测候选事件 & \dbid{detection_event} & 记录初筛事件、来源视频流及证据引用。\\
+7 & 分析任务 & \dbid{analysis_task} & 保存中心复核的请求、运行状态与结论。\\
+8 & 告警记录 & \dbid{alert_record} & 保存有效分析产生的告警及当前处置状态。\\
+9 & 告警处置记录 & \dbid{alert_handling} & 追加处置动作、操作者和状态变化。\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\subsection{数据库表的详细清单}
+
+表~\ref{tab:db-user}至表~\ref{tab:db-handling}的“键”列以 PK、FK 分别表示主键、外键。默认值“无”表示写入时必须提供值，“生成”指 \dbid{gen_random_uuid()}。字段规格中，UUID 为 128 位，\dbid{varchar(n)} 的宽度为字符上限，\dbid{char(n)} 为定长，\dbid{timestamptz(3)} 保留毫秒精度。列标“是”的字段至少参与一项所列索引。所列索引采用 B 树，聚集设置为否。
+
+\begin{dbfields}{系统用户}{system_user}{tab:db-user}
+用户编号\newline \dbid{id} & \dbid{uuid} & 否／生成 & PK & 全局唯一。 & 是\\
+登录名\newline \dbid{username} & \dbid{varchar(64)} & 否／无 & — & 规范化后长度 1--64，全局唯一。 & 是\\
+口令散列\newline \dbid{password_hash} & \dbid{varchar(255)} & 否／无 & — & 非空的加盐散列编码。 & 否\\
+显示名\newline \dbid{display_name} & \dbid{varchar(80)} & 否／无 & — & 长度 1--80。 & 否\\
+角色\newline \dbid{role} & \dbid{varchar(16)} & 否／无 & — & \dbid{administrator}、\dbid{operator}、\dbid{maintainer}。 & 否\\
+是否启用\newline \dbid{enabled} & \dbid{boolean} & 否／\dbid{true} & — & 停用后禁止发起新操作。 & 否\\
+\end{dbfields}
+\dbindexes{\dbid{pk_system_user}（\dbid{id}，主键），\dbid{uk_user_username}（\dbid{username}，唯一）。}
+\dbrule{业务服务按角色校验操作。系统管理员管理用户、分析规则和设备接入配置。安保值班人员负责监看和告警处置，并可在授权能力内发起巡检。设备维护人员负责诊断与维护。历史记录通过用户编号追溯。}
+
+\begin{dbfields}{移动设备}{mobile_device}{tab:db-device}
+设备编号\newline \dbid{id} & \dbid{uuid} & 否／生成 & PK & 全局唯一。 & 是\\
+接入编号\newline \dbid{device_code} & \dbid{varchar(64)} & 否／无 & — & 长度 1--64，全局唯一。 & 是\\
+设备类型\newline \dbid{type} & \dbid{varchar(8)} & 否／无 & — & \dbid{car}（小车）。 & 否\\
+设备名称\newline \dbid{name} & \dbid{varchar(80)} & 否／无 & — & 长度 1--80。 & 否\\
+边缘节点编号\newline \dbid{edge_node_code} & \dbid{varchar(64)} & 否／无 & — & 长度 1--64，对应接入配置中的独立边缘节点。 & 否\\
+登记时间\newline \dbid{created_at} & \dbid{timestamptz(3)} & 否／\dbid{now()} & — & 有效的登记时刻。 & 否\\
+\end{dbfields}
+\dbindexes{\dbid{pk_mobile_device}（\dbid{id}，主键），\dbid{uk_device_code}（\dbid{device_code}，唯一）。}
+\dbrule{接入服务依据节点身份和绑定的设备编号核验上报来源。设备类型用于选择相应的接入和任务适配方式。}
+
+\clearpage
+\begin{dbfields}{摄像头}{camera}{tab:db-camera}
+摄像头编号\newline \dbid{id} & \dbid{uuid} & 否／生成 & PK & 全局唯一。 & 是\\
+装载设备\newline \dbid{device_id} & \dbid{uuid} & 否／无 & FK & 引用 \dbid{mobile_device.id}。 & 是\\
+设备内编号\newline \dbid{camera_code} & \dbid{varchar(64)} & 否／无 & — & 长度 1--64，同一设备内唯一。 & 是\\
+摄像头名称\newline \dbid{name} & \dbid{varchar(80)} & 否／无 & — & 长度 1--80。 & 否\\
+是否启用\newline \dbid{enabled} & \dbid{boolean} & 否／\dbid{true} & — & 停用后禁止建立新的接入会话。 & 否\\
+登记时间\newline \dbid{created_at} & \dbid{timestamptz(3)} & 否／\dbid{now()} & — & 有效的登记时刻。 & 否\\
+\end{dbfields}
+\dbindexes{\dbid{pk_camera}（\dbid{id}，主键），\dbid{uk_camera_device_code}（\dbid{device_id, camera_code}，唯一）。}
+\dbrule{摄像头的设备归属随接入记录固定。改装到另一设备时新建登记，历史视频流和事件继续引用原记录。}
+
+\begin{dbfields}{视频流}{video_stream}{tab:db-stream}
+视频流编号\newline \dbid{id} & \dbid{uuid} & 否／生成 & PK & 全局唯一。 & 是\\
+来源摄像头\newline \dbid{camera_id} & \dbid{uuid} & 否／无 & FK & 引用 \dbid{camera.id}。 & 是\\
+摄像头内流号\newline \dbid{stream_code} & \dbid{varchar(64)} & 否／无 & — & 长度 1--64，同一摄像头内唯一。 & 是\\
+接入协议\newline \dbid{protocol} & \dbid{varchar(8)} & 否／无 & — & \dbid{rtsp}、\dbid{mjpeg} 或 \dbid{webrtc}。 & 否\\
+接入引用\newline \dbid{source_ref} & \dbid{varchar(256)} & 否／无 & — & 长度 1--256，使用网关识别的配置引用。 & 否\\
+流状态\newline \dbid{status} & \dbid{varchar(16)} & 否／\dbid{closed} & — & \dbid{active}、\dbid{interrupted}、\dbid{closed}。 & 否\\
+会话开始时间\newline \dbid{started_at} & \dbid{timestamptz(3)} & 否／\dbid{now()} & — & 记录视频流的登记或首次接入时间。 & 否\\
+\end{dbfields}
+\dbindexes{\dbid{pk_video_stream}（\dbid{id}，主键），\dbid{uk_stream_camera_code}（\dbid{camera_id, stream_code}，唯一）。}
+\dbrule{视频流登记时固定来源摄像头。业务服务由流追溯装载设备，以设备绑定的独立边缘节点核验接入。接入引用仅保存网关配置标识，访问凭据由接入服务独立管理。流关闭后保留登记，以支持候选补传和历史追溯。}
+
+\clearpage
+\begin{dbfields}{巡检任务}{patrol_task}{tab:db-patrol}
+任务编号\newline \dbid{id} & \dbid{uuid} & 否／生成 & PK & 全局唯一。 & 是\\
+执行设备\newline \dbid{device_id} & \dbid{uuid} & 否／无 & FK & 引用 \dbid{mobile_device.id}，创建后固定。 & 是\\
+路线快照\newline \dbid{route_snapshot} & \dbid{jsonb} & 否／无 & — & 包含地图版本、坐标系和至少一个有序点位，创建后冻结。 & 否\\
+请求用户\newline \dbid{requested_by} & \dbid{uuid} & 否／无 & FK & 引用 \dbid{system_user.id}，具备任务权限。 & 否\\
+任务状态\newline \dbid{status} & \dbid{varchar(16)} & 否／\dbid{queued} & — & 待执行、执行中、已暂停、已完成、失败或已取消。 & 否\\
+启动下发阶段\newline \dbid{dispatch_stage} & \dbid{varchar(16)} & 否／\dbid{not_requested} & — & 未请求、已受理、已下发、边缘已接收。 & 否\\
+创建时间\newline \dbid{created_at} & \dbid{timestamptz(3)} & 否／\dbid{now()} & — & 任务首次创建时间。 & 是\\
+结束时间\newline \dbid{finished_at} & \dbid{timestamptz(3)} & 是／\dbid{NULL} & — & 终态必填，且不早于创建时间。 & 否\\
+\end{dbfields}
+\dbindexes{\dbid{pk_patrol_task}（\dbid{id}，主键），\dbid{uk_patrol_active_device}（\dbid{device_id}，部分唯一），\dbid{ix_patrol_device_time}（\dbid{device_id, created_at}，普通）。}
+\dbrule{部分唯一索引约束执行中、已暂停，以及已受理启动但仍待执行的记录。一台设备只能占用一个执行名额。下发阶段使用 \dbid{not_requested}、\dbid{accepted}、\dbid{sent}、\dbid{edge_received}；尚未收到设备执行反馈时保留 \dbid{queued}。执行状态用 \dbid{executing}、\dbid{paused} 表示，终态为 \dbid{completed}、\dbid{failed} 或 \dbid{cancelled}。}
+
+\begin{dbfields}{检测候选事件}{detection_event}{tab:db-event}
+候选编号\newline \dbid{id} & \dbid{uuid} & 否／生成 & PK & 全局唯一。 & 是\\
+来源视频流\newline \dbid{stream_id} & \dbid{uuid} & 否／无 & FK & 引用 \dbid{video_stream.id}。 & 是\\
+关联巡检\newline \dbid{task_id} & \dbid{uuid} & 是／\dbid{NULL} & FK & 引用 \dbid{patrol_task.id}，须与视频流同设备。 & 是\\
+外部事件号\newline \dbid{external_event_no} & \dbid{varchar(96)} & 否／无 & — & 长度 1--96，同一视频流内唯一。 & 是\\
+事件类型\newline \dbid{event_type} & \dbid{varchar(32)} & 否／无 & — & 长度 1--32，按接入约定校验。 & 否\\
+发生时间\newline \dbid{occurred_at} & \dbid{timestamptz(3)} & 否／无 & — & 保留采集侧的有效发生时间。 & 否\\
+证据对象引用\newline \dbid{evidence_ref} & \dbid{varchar(256)} & 是／\dbid{NULL} & — & 补齐后长度 1--256，引用一份证据。 & 否\\
+预期证据摘要\newline \dbid{evidence_sha256} & \dbid{char(64)} & 是／\dbid{NULL} & — & SHA-256，64 个小写十六进制字符。 & 否\\
+\end{dbfields}
+\dbindexes{\dbid{pk_detection_event}（\dbid{id}，主键），\dbid{uk_event_stream_no}（\dbid{stream_id, external_event_no}，唯一），\dbid{ix_event_patrol}（\dbid{task_id}，普通）。}
+\dbrule{入库事务沿“视频流—摄像头—设备”校验任务归属。相同视频流和外部事件号的重传返回已有候选；若事件事实不一致则拒绝，保留首次入库记录。登记时可保存已提供的预期摘要，证据补传时先校验文件摘要，核验通过后登记文件引用。相同证据复用已有记录，摘要不一致时拒绝替换。}
+
+\clearpage
+\begin{dbfields}{分析任务}{analysis_task}{tab:db-analysis}
+分析编号\newline \dbid{id} & \dbid{uuid} & 否／生成 & PK & 同次分析的重试复用编号。 & 是\\
+候选事件\newline \dbid{event_id} & \dbid{uuid} & 否／无 & FK & 引用 \dbid{detection_event.id}。 & 是\\
+分析请求键\newline \dbid{request_key} & \dbid{varchar(64)} & 否／无 & — & 长度 1--64，同轮次重试复用。 & 是\\
+规则版本\newline \dbid{rule_version} & \dbid{varchar(64)} & 否／无 & — & 长度 1--64，指向不可变的规则版本。 & 是\\
+模型版本\newline \dbid{model_version} & \dbid{varchar(64)} & 否／无 & — & 长度 1--64，入队时确定。 & 否\\
+分析状态\newline \dbid{status} & \dbid{varchar(16)} & 否／\dbid{queued} & — & 排队、运行、完成、失败或取消。 & 否\\
+复核结论\newline \dbid{conclusion} & \dbid{varchar(16)} & 是／\dbid{NULL} & — & \dbid{confirm}、\dbid{reject}、\dbid{indeterminate}，完成时必填。 & 否\\
+规则命中\newline \dbid{rule_hit} & \dbid{boolean} & 是／\dbid{NULL} & — & 完成时必填，命中时结论须为确认。 & 否\\
+\end{dbfields}
+\dbindexes{\dbid{pk_analysis_task}（\dbid{id}，主键），\dbid{uk_analysis_request}（\dbid{event_id, rule_version, request_key}，唯一），\dbid{uk_analysis_source}（\dbid{id, event_id, rule_version}，唯一，供告警引用）。}
+\dbrule{相同候选、规则、请求键返回同一分析任务。更换规则版本或明确发起新轮次可新建任务。证据齐备并可读取才允许从排队进入运行。状态编码为 \dbid{queued}、\dbid{running}、\dbid{completed}、\dbid{failed}、\dbid{cancelled}。只有完成状态同时写入结论和命中结果，并固定这次分析结果。}
+
+\begin{dbfields}{告警记录}{alert_record}{tab:db-alert}
+告警编号\newline \dbid{id} & \dbid{uuid} & 否／生成 & PK & 全局唯一。 & 是\\
+来源分析\newline \dbid{analysis_id} & \dbid{uuid} & 否／无 & FK & 与候选及规则版本组成复合外键。 & 是\\
+候选事件\newline \dbid{event_id} & \dbid{uuid} & 否／无 & FK & 同一候选与同一规则版本仅一条告警。 & 是\\
+规则版本\newline \dbid{rule_version} & \dbid{varchar(64)} & 否／无 & FK & 与来源分析的版本一致。 & 是\\
+告警级别\newline \dbid{severity} & \dbid{varchar(8)} & 否／无 & — & \dbid{low}、\dbid{medium} 或 \dbid{high}。 & 否\\
+处置状态\newline \dbid{status} & \dbid{varchar(16)} & 否／\dbid{open} & — & 待处置、已确认、已关闭或已判误报。 & 是\\
+成立时间\newline \dbid{created_at} & \dbid{timestamptz(3)} & 否／\dbid{now()} & — & 首次建立告警的时刻。 & 是\\
+\end{dbfields}
+\dbindexes{\dbid{pk_alert_record}（\dbid{id}，主键），\dbid{uk_alert_event_rule}（\dbid{event_id, rule_version}，唯一），\dbid{ix_alert_analysis}（\dbid{analysis_id}，普通），\dbid{ix_alert_status_time}（\dbid{status, created_at}，普通）。}
+\dbrule{复合外键 \dbid{(analysis_id, event_id, rule_version)} 引用 \dbid{analysis_task(id, event_id, rule_version)}。创建告警的事务校验分析已完成、结论为确认且规则命中。首次成功写入的来源固定，后续分析命中同一唯一键时沿用已有告警，并保留其人工处置状态。}
+
+\clearpage
+\begin{dbfields}{告警处置记录}{alert_handling}{tab:db-handling}
+处置编号\newline \dbid{id} & \dbid{uuid} & 否／生成 & PK & 唯一且创建后固定。 & 是\\
+所属告警\newline \dbid{alert_id} & \dbid{uuid} & 否／无 & FK & 引用 \dbid{alert_record.id}。 & 是\\
+操作者\newline \dbid{operator_id} & \dbid{uuid} & 否／无 & FK & 引用 \dbid{system_user.id}，校验处置权限。 & 是\\
+处置动作\newline \dbid{action} & \dbid{varchar(16)} & 否／无 & — & 确认、关闭或判误报。 & 否\\
+处置前状态\newline \dbid{previous_status} & \dbid{varchar(16)} & 否／无 & — & 取事务内锁定的告警现态。 & 否\\
+处置后状态\newline \dbid{next_status} & \dbid{varchar(16)} & 否／无 & — & 由当前状态和处置动作共同确定。 & 否\\
+处置说明\newline \dbid{note} & \dbid{varchar(500)} & 是／\dbid{NULL} & — & 关闭或判误报时填 1--500 字符。 & 否\\
+处置时间\newline \dbid{handled_at} & \dbid{timestamptz(3)} & 否／\dbid{now()} & — & 保存本次处置时刻。 & 是\\
+\end{dbfields}
+\dbindexes{\dbid{pk_alert_handling}（\dbid{id}，主键），\dbid{ix_handling_alert_time}（\dbid{alert_id, handled_at}，普通），\dbid{ix_handling_operator}（\dbid{operator_id}，普通）。}
+\dbrule{处置状态统一使用 \dbid{open}（待处置）、\dbid{acknowledged}（已确认）、\dbid{closed}（已关闭）和 \dbid{dismissed}（已判误报）。先确认，再关闭或判为误报。处置动作分别编码为 \dbid{acknowledge}、\dbid{close} 和 \dbid{dismiss}。}
+\dbrule{服务在同一事务内锁定告警、校验权限及状态迁移、更新告警当前状态，并追加记录处置前后状态。任一步骤出错则回滚。处置记录按告警和时间查询，时间相同时按记录编号稳定排序。}
+
+\endgroup
+
+\clearpage
+\subsection{当前小车原型的实际存储}
+\label{sec:car-storage-current}
+以下对应第三部分实际运行的 \texttt{AlertStore}。已登记数据保存在小车端 \path{confirmed_alerts.sqlite3} 的 \texttt{alerts} 表，和前述九张云端设计表分开。低于 0.60 的候选仅进入待复核文件队列，确认后才写入 SQLite；达到 0.60 的候选自动登记。
+
+\noindent\begin{minipage}{\linewidth}
+\captionof{table}{SQLite alerts 表的实际字段与用途}\label{tab:car-sqlite-current}
+\small
+\begin{tabularx}{\linewidth}{@{}P{.35\linewidth}Y@{}}
+\toprule
+字段或字段组 & 实际用途与约束 \\
+\midrule
+\texttt{id} & TEXT 主键，32 位十六进制事件编号，避免同一事件重复登记。 \\
+\texttt{detected\_at}、\texttt{registered\_at} & TEXT，分别记录检测时间和登记时间。 \\
+\texttt{label}、\texttt{confidence} & TEXT 类别与 REAL 评分；置信度约束为 0 至 1。 \\
+\texttt{bbox\_json}、\texttt{image\_name} & JSON 编码的目标框和抓拍图片文件名。 \\
+\texttt{review\_mode}、\texttt{reviewer} & auto／manual 登记方式与可空复核人字段。 \\
+\texttt{source\_timestamp} & TEXT，保存生成事件的原始时间标识。 \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+
+登记时间与登记方式分别建立索引。JSON／JPEG 待复核文件保存在 \texttt{pending} 目录，已登记图片保存在 \texttt{confirmed\_images}；\path{message_reads.json} 仅记录消息已读编号。打开消息并不会把待复核候选写入数据库，人工确认和误报忽略也采用不同分支。
+
+第四部分 T01—T03 已在独立临时数据库中检查 0.59、0.60、0.61 的分流与持久化结果；该记录验证当前组件行为，不证明目标云端数据库已经部署。

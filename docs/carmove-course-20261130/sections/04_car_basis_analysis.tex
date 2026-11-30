@@ -1,0 +1,46 @@
+\section{人工确认入库组件的基本路径分析}
+\label{sec:car-confirm-basis}
+依照指导书第 18 页“组件测试应用基本路径法”的要求，选择当前实际使用的 \texttt{AlertStore.confirm()}，对应看板的人工确认入库操作。函数先检查编号和已登记记录，再检查待复核文件，最后登记、标已读并清理队列。当前小车代码、本地镜像及既有存储测试记录的文件哈希一致；原函数位于 \path{dashboard_platform/agent/alerts.py} 第 261--284 行。
+
+\noindent\textbf{分析边界}\quad 只分析该函数自己的控制流，调用 \texttt{\_register}、\texttt{mark\_messages\_read} 等作为处理节点，不展开被调函数内部判定。将“JSON 不存在或 JPEG 不存在”的短路条件拆为两次判断，将显式 \texttt{except} 处理建为异常边；其他未捕获异常不在本图中展开。图~\ref{fig:car-confirm-cfg}采用一个统一出口。
+
+\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=.95\linewidth,height=.66\textheight,keepaspectratio]{figures/confirm_cfg.pdf}
+\captionof{figure}{人工确认入库函数控制流：节点编号用于标识基本路径}\label{fig:car-confirm-cfg}
+\end{minipage}
+
+\clearpage
+\begin{landscape}
+\topic{基本路径组件测试记录}
+图中有 14 个节点、19 条边、一个连通分量。令 $E$ 为边数、$N$ 为节点数，则环形复杂度为
+\begin{equation}
+V(G)=E-N+2=19-14+2=7.
+\label{eq:car-confirm-complexity}
+\end{equation}
+也可按六个分支节点（2、4、6、7、9、11）加一核对。2026 年 11 月 30 日 13:38:04，用户在 PowerShell 通过 SSH 启动小车端 pytest，按表~\ref{tab:car-confirm-basis}执行七条独立路径。各例使用模拟候选、合成 JPEG 字节和自己的临时 SQLite，不调用相机、运动或网络接口，不访问真实告警库。
+
+\noindent\begin{minipage}{\linewidth}
+\captionof{table}{人工确认入库组件测试记录（参照指导书表 4-1）}\label{tab:car-confirm-basis}
+\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}P{.035\linewidth}P{.18\linewidth}P{.13\linewidth}YYP{.065\linewidth}P{.045\linewidth}P{.085\linewidth}P{.045\linewidth}@{}}
+\toprule
+编号 & 路径标识（实际节点） & 输入 & 期望输出 & 输出内容 & 发现问题 & 结果 & 测试时间 & 测试人 \\
+\midrule
+B1 & \path{1-2-4-6-7-9-11-13-14} & 有效待复核记录首次确认 & 返回同编号，manual 记录 1 条，清理待复核文件 & 同编号返回；manual 1 条；JSON、JPEG 均 0 & 本例未见偏差 & 通过 & 13:38:04 & 用户 \\
+B2 & \path{1-2-3-14} & 非法格式编号 & 编号格式校验异常；登记和待复核均为 0 & AlertValidationError；提示编号格式无效；登记 0 & 本例未见偏差 & 通过 & 13:38:04 & 用户 \\
+B3 & \path{1-2-4-5-14} & 同编号已登记后再次确认 & 返回原记录，不新增行，manual 仍 1 条 & 返回同编号；manual 1 条；待复核文件 0 & 本例未见偏差 & 通过 & 13:38:04 & 用户 \\
+B4 & \path{1-2-4-6-8-14} & 格式有效，JSON 不存在 & 记录不存在异常；不继续检查 JPEG；不入库 & AlertNotFoundError；只观察到 JSON 为不存在；登记 0 & 本例未见偏差 & 通过 & 13:38:04 & 用户 \\
+B5 & \path{1-2-4-6-7-8-14} & JSON 存在，删除 JPEG & 记录不存在异常；保留 JSON；不入库 & AlertNotFoundError；JSON 1、JPEG 0；登记 0 & 本例未见偏差 & 通过 & 13:38:04 & 用户 \\
+B6 & \path{1-2-4-6-7-9-10-14} & 两文件存在，JSON 内容损坏 & 文件损坏校验异常；保留两文件；不入库 & AlertValidationError；两文件各 1；登记 0 & 本例未见偏差 & 通过 & 13:38:04 & 用户 \\
+B7 & \path{1-2-4-6-7-9-11-12-14} & JSON 内编号与请求编号不同 & 编号不匹配异常；保留两文件；不入库 & AlertValidationError；提示编号不匹配；登记 0 & 本例未见偏差 & 通过 & 13:38:04 & 用户 \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+
+\noindent\textbf{执行结果}\quad 终端为 \texttt{7 passed in 0.26s}，退出码 0；JUnit 为 tests=7、failures=0、errors=0。七个逐例 JSON 的 expected 与 actual 全部一致。表中时间精确到秒，原始文件保留逐例起止时间；测试人实际姓名由本人提交前补全。五个异常用例按预期拒绝输入且没有入库，因此判定通过。
+
+\noindent\textbf{路径核对}\quad 通过 \texttt{sys.settrace} 观察实际行事件；对 \texttt{Path.is\_file} 的观察仍转调原方法，不伪造文件存在性结果，因而可区分短路条件的两条路线。实际路径覆盖本图的 7/7 条基本路径及 19/19 条边；这是选定函数和本图边界内的覆盖，不是整个模块或所有被调函数的覆盖率。B1、B3 复用既有正常和重复确认设计，其余为五类补充异常输入。
+
+\noindent\textbf{证据与结论}\quad 原始结果、截图和源码哈希见 \path{evidence/course_confirm_basis_20261130/}。本次在七个选定输入中未发现实际输出与预期不符；通过不证明系统无缺陷，也不代表真实人工复核、模型准确率或云端链路已验收。控制流图的可编辑版本仍保留为 \path{figures/confirm_cfg.drawio}。
+\end{landscape}
+\clearpage

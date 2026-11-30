@@ -1,0 +1,35 @@
+\section{安全帽检测与候选事件模块}
+\subsection{核心功能展示}
+本模块以相机中的人员与安全帽彩色图像为输入，小车端调用 \path{helmet.pt} 模型推理，获得类别、置信度和检测框；随后叠框显示并保存候选事件。模型包含 \texttt{helmet} 和 \texttt{head} 类别：前者用于佩戴样例展示，不进入未佩戴告警；后者作为“疑似未佩戴”候选交给告警管理模块处理。
+
+图~\ref{fig:car-helmet}中人物佩戴黄色安全帽，模型输出 \texttt{helmet 0.89}，与本帧可见情况相符。页面显示 Helmet 模型推理中、视频已连接，车辆控制保持锁定。0.89 是该次检测置信度，不能据此写成模型准确率为 89\%。
+
+\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,trim=0bp 85bp 0bp 185bp,clip]{figures/car_20261129_helmet.png}
+\captionof{figure}{佩戴安全帽样例：模型输出 helmet 类别和 0.89 置信度}\label{fig:car-helmet}
+\end{minipage}
+
+图~\ref{fig:car-head}展示未佩戴样例及自动登记提示。检测框显示 \texttt{head 0.87}，页面消息显示一条置信度 89\% 的自动登记通知。两处读数可能对应临近帧或不同事件，本次不强行将其认定为同一帧。图中体现的是检测可视化和消息展示，具体登记情况由下一模块的记录列表说明。
+
+\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,trim=0bp 574bp 570bp 185bp,clip]{figures/car_20261129_head.png}
+\captionof{figure}{未佩戴样例：head 检测结果及页面自动登记提示}\label{fig:car-head}
+\end{minipage}
+
+本模块输出带检测框的图像、抓拍 JPEG 和含时间、类别、置信度、框坐标的 JSON。两张样例说明当前检测结果能够在网页展示，不构成不同光照、姿态或遮挡条件下的准确率评估。
+
+\clearpage
+\subsection{核心代码片段}
+\topic{（1）将模型检测转为候选事件}
+代码~\ref{lst:car-detection-events}摘自 \path{nano_rtsp_detect.py}，按检测器阈值和事件类别配置过滤检测，再取出类别名、置信度与四个框坐标。检测器阈值决定哪些目标被保留；它与告警服务中用于自动登记或人工复核分流的 0.60 阈值作用不同，不能混用。安全帽告警通道只接收 \texttt{head} 候选。
+
+\lstinputlisting[firstline=164,lastline=176,firstnumber=164,basicstyle=\fontsize{8.8}{11}\selectfont\ttfamily,caption={按置信度和类别过滤检测结果},label={lst:car-detection-events}]{code/car_20261129_detector.py}
+
+\topic{（2）保存抓拍与结构化元数据}
+代码~\ref{lst:car-event-evidence}摘录同文件事件保存函数的关键部分：复制当前帧并绘制全部检测框，红色突出本次新候选；保存 JPEG 后，在同名 JSON 中分别记录新事件与全帧检测结果。图像和元数据共同上报，供告警页面查询证据。
+
+\lstinputlisting[firstline=199,lastline=225,firstnumber=199,gobble=4,basicstyle=\fontsize{8.2}{10.2}\selectfont\ttfamily,caption={保存候选抓拍及对应 JSON 元数据},label={lst:car-event-evidence}]{code/car_20261129_detector.py}
+
+后续为解决同一目标连续出现造成的重复登记，在事件输出前增加短期目标合并。该改动的规则及自动化验证范围在告警管理模块中说明，不把既有录像写成改动后的专门现场验证。
+
+\clearpage

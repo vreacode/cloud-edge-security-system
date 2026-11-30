@@ -1,0 +1,27 @@
+\section{三终端同时查看的现场记录}
+\label{sec:car-multiclient}
+本项采用手工功能观察，现场照片作为实验记录。三台笔记本接入房间后分别打开小车监控页，检查多个终端能否同时显示现场视频。图~\ref{fig:car-three-clients}中，三个屏幕均可见同一场景的窗帘、货架及点云预览；左侧为浅色界面，中间和右侧为深色界面。
+
+\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,height=.43\textheight,keepaspectratio,trim=0bp 100bp 0bp 220bp,clip]{figures/car_three_clients.jpg}
+\captionof{figure}{三台笔记本同时显示小车监控画面的现场照片（用户提供）}\label{fig:car-three-clients}
+\end{minipage}
+
+\noindent\begin{minipage}{\linewidth}
+\captionof{table}{多终端查看的输入、预期与实际观察}\label{tab:car-multiclient}
+\small
+\begin{tabularx}{\linewidth}{@{}P{.16\linewidth}Y@{}}
+\toprule
+项目 & 记录 \\
+\midrule
+输入与操作 & 三台笔记本接入 P2P 房间，分别打开同一小车监控页面。 \\
+预期 & 各终端能同时显示现场画面，不仅限于单个浏览器查看。 \\
+实际 & 现场照片中，三台笔记本均已显示监控视频和点云预览。 \\
+结论 & 该次现场观察中，三终端同时显示监控画面，满足基本多终端查看要求。 \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+
+本项不等同于并发容量或性能压力测试。照片不能证明三个画面逐帧同步，也未测量连续观看时长、丢帧率、带宽占用或端到端时延；房间中显示 4 个设备与连接，也不等于完成了 4 路视频观看测试。
+
+\clearpage
