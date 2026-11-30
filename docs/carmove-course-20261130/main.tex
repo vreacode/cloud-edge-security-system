@@ -31,7 +31,7 @@
 \makeatletter
 \def\ps@plain{\let\@mkboth\@gobbletwo\def\@oddhead{}\def\@evenhead{}%
   \def\@oddfoot{\hfill{\fontsize{9bp}{11bp}\selectfont\thepage}}\let\@evenfoot\@oddfoot}
-\renewcommand*\l@part{\@dottedtocline{-1}{0pt}{0pt}}
+\renewcommand*\l@part[2]{\begingroup\fontsize{12bp}{31.2bp}\selectfont\@dottedtocline{-1}{0pt}{0pt}{#1}{#2}\endgroup}
 \makeatother
 \pagestyle{plain}
 \setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
@@ -82,7 +82,7 @@
 \begin{document}
 \input{sections/00_cover}
 \begingroup
-\ctexset{section={format=\centering\normalfont\bfseries\fontsize{18bp}{23.4bp}\selectfont}}
+\ctexset{section={format=\centering\normalfont\bfseries\fontsize{16bp}{23.4bp}\selectfont}}
 \renewcommand{\contentsname}{目\quad{}录}
 \tableofcontents
 \endgroup
