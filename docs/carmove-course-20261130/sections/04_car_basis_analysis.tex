@@ -1,6 +1,6 @@
 \subsection{人工确认入库组件的基本路径分析}
 \label{sec:car-confirm-basis}
-依照指导书第 18 页“组件测试应用基本路径法”的要求，选择当前实际使用的 \texttt{AlertStore.confirm()}，对应看板的人工确认入库操作。函数先检查编号和已登记记录，再检查待复核文件，最后登记、标已读并清理队列。当前小车代码、本地镜像及既有存储测试记录的文件哈希一致；原函数位于 \path{dashboard_platform/agent/alerts.py} 第 261--284 行。
+组件测试采用基本路径法，选择人工确认入库函数 \texttt{AlertStore.confirm()}，对应看板的人工确认入库操作。函数先检查编号和已登记记录，再检查待复核文件，最后登记、标已读并清理队列。当前小车代码、本地镜像及既有存储测试记录的文件哈希一致；原函数位于 \path{dashboard_platform/agent/alerts.py} 第 261--284 行。
 
 \noindent\textbf{分析边界}\quad 只分析该函数自己的控制流，调用 \texttt{\_register}、\texttt{mark\_messages\_read} 等作为处理节点，不展开被调函数内部判定。将“JSON 不存在或 JPEG 不存在”的短路条件拆为两次判断，将显式 \texttt{except} 处理建为异常边；其他未捕获异常不在本图中展开。图~\ref{fig:car-confirm-cfg}采用一个统一出口。
 

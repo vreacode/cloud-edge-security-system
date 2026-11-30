@@ -1,7 +1,7 @@
 \clearpage
 \subsection{一条事件的本机模拟云端链路}
 \label{sec:car-edge-cloud}
-按指导书第8页题目13补充小规模链路实验。发送端与接收端均在同一台电脑，发送端产生一条模拟 \texttt{head} 候选，通过真实 HTTP 提交；接收端复用现有 \texttt{AlertStore.ingest}，将告警写入本次专用 SQLite，再经 HTTP 读回。未连接小车或公网，也未运行识别模型。
+本实验检查一条模拟候选从发送到告警读回的过程。发送端与接收端均在同一台电脑，发送端产生一条模拟 \texttt{head} 候选，通过真实 HTTP 提交；接收端复用现有 \texttt{AlertStore.ingest}，将告警写入本次专用 SQLite，再经 HTTP 读回。未连接小车或公网，也未运行识别模型。
 
 \noindent\begin{minipage}{\linewidth}
 \captionof{table}{本机模拟云端链路功能测试记录}\label{tab:car-edge-cloud}
@@ -20,4 +20,4 @@ C01 & 模拟事件到告警 & 模拟\texttt{head}，0.89；阈值0.60；HTTP发�
 \captionof{figure}{用户执行一条模拟事件链路后的终端结果}\label{fig:car-edge-cloud}
 \end{minipage}
 
-\noindent\textbf{核对与边界}\quad 已核对发送与接收JSON、回执、SQLite读回、源码哈希及退出码，原始结果保存在 \path{evidence/course_edge_cloud_20261130/}。耗时由发送侧单一单调时钟测量，从生成候选前到告警读回结束；2000 ms为本实验自定目标，不是指导书指标。31.186 ms只代表该次本机样本，不是公网时延或视频端到端延迟。JPEG仅为存储校验字节，不能解码为现场抓拍；本项验证模拟事件传输和告警形成，不验证云端AI推理、识别精度、跨机器部署或长期稳定性。
+\noindent\textbf{核对与边界}\quad 已核对发送与接收JSON、回执、SQLite读回、源码哈希及退出码，原始结果保存在 \path{evidence/course_edge_cloud_20261130/}。耗时由发送侧单一单调时钟测量，从生成候选前到告警读回结束；2000 ms为本实验自定目标。31.186 ms只代表该次本机样本，不是公网时延或视频端到端延迟。JPEG仅为存储校验字节，不能解码为现场抓拍；本项验证模拟事件传输和告警形成，不验证云端AI推理、识别精度、跨机器部署或长期稳定性。

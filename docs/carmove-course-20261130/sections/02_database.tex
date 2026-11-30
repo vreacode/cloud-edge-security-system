@@ -116,18 +116,18 @@ UML 中需要独立查询和保留历史的业务类映射为表，类的标识�
 路线快照\newline \dbid{route_snapshot} & \dbid{jsonb} & 否／无 & — & 包含地图版本、坐标系和至少一个有序点位，创建后冻结。 & 否\\
 请求用户\newline \dbid{requested_by} & \dbid{uuid} & 否／无 & FK & 引用 \dbid{system_user.id}，具备任务权限。 & 否\\
 任务状态\newline \dbid{status} & \dbid{varchar(16)} & 否／\dbid{queued} & — & 待执行、执行中、已暂停、已完成、失败或已取消。 & 否\\
-启动下发阶段\newline \dbid{dispatch_stage} & \dbid{varchar(16)} & 否／\dbid{not_requested} & — & 未请求、已受理、已下发、边缘已接收。 & 否\\
+启动下发阶段\newline \dbid{dispatch_stage} & \dbid{varchar(16)} & 否／\dbid{not_}\allowbreak\dbid{requested} & — & 未请求、已受理、已下发、边缘已接收。 & 否\\
 创建时间\newline \dbid{created_at} & \dbid{timestamptz(3)} & 否／\dbid{now()} & — & 任务首次创建时间。 & 是\\
 结束时间\newline \dbid{finished_at} & \dbid{timestamptz(3)} & 是／\dbid{NULL} & — & 终态必填，且不早于创建时间。 & 否\\
 \end{dbfields}
 \dbindexes{\dbid{pk_patrol_task}（\dbid{id}，主键），\dbid{uk_patrol_active_device}（\dbid{device_id}，部分唯一），\dbid{ix_patrol_device_time}（\dbid{device_id, created_at}，普通）。}
-\dbrule{部分唯一索引约束执行中、已暂停，以及已受理启动但仍待执行的记录。一台设备只能占用一个执行名额。下发阶段使用 \dbid{not_requested}、\dbid{accepted}、\dbid{sent}、\dbid{edge_received}；尚未收到设备执行反馈时保留 \dbid{queued}。执行状态用 \dbid{executing}、\dbid{paused} 表示，终态为 \dbid{completed}、\dbid{failed} 或 \dbid{cancelled}。}
+\dbrule{部分唯一索引约束执行中、已暂停，以及已受理启动但仍待执行的记录。一台设备只能占用一个执行名额。下发阶段使用 \dbid{not_}\allowbreak\dbid{requested}、\dbid{accepted}、\dbid{sent}、\dbid{edge_received}；尚未收到设备执行反馈时保留 \dbid{queued}。执行状态用 \dbid{executing}、\dbid{paused} 表示，终态为 \dbid{completed}、\dbid{failed} 或 \dbid{cancelled}。}
 
 \begin{dbfields}{检测候选事件}{detection_event}{tab:db-event}
 候选编号\newline \dbid{id} & \dbid{uuid} & 否／生成 & PK & 全局唯一。 & 是\\
 来源视频流\newline \dbid{stream_id} & \dbid{uuid} & 否／无 & FK & 引用 \dbid{video_stream.id}。 & 是\\
 关联巡检\newline \dbid{task_id} & \dbid{uuid} & 是／\dbid{NULL} & FK & 引用 \dbid{patrol_task.id}，须与视频流同设备。 & 是\\
-外部事件号\newline \dbid{external_event_no} & \dbid{varchar(96)} & 否／无 & — & 长度 1--96，同一视频流内唯一。 & 是\\
+外部事件号\newline \dbid{external_}\allowbreak\dbid{event_no} & \dbid{varchar(96)} & 否／无 & — & 长度 1--96，同一视频流内唯一。 & 是\\
 事件类型\newline \dbid{event_type} & \dbid{varchar(32)} & 否／无 & — & 长度 1--32，按接入约定校验。 & 否\\
 发生时间\newline \dbid{occurred_at} & \dbid{timestamptz(3)} & 否／无 & — & 保留采集侧的有效发生时间。 & 否\\
 证据对象引用\newline \dbid{evidence_ref} & \dbid{varchar(256)} & 是／\dbid{NULL} & — & 补齐后长度 1--256，引用一份证据。 & 否\\

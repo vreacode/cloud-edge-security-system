@@ -1,6 +1,6 @@
 \section{独立电脑端AI复核补充}
 \label{sec:independent-cloud-review}
-按指导书第13题，在电脑建立独立FastAPI服务，接收候选JSON和JPEG，重新推理后决定是否形成告警。两端分别运行既有YOLOv5 \texttt{helmet.pt}，权重SHA256前缀为\texttt{aa1563af00d971e4}；电脑不直接采信边缘类别。复用同一模型不代表识别能力或准确率提升。本模块是电脑模拟云端的独立补充，不是公网部署或原监控的持续自动转发。
+电脑端运行独立FastAPI服务，接收候选JSON和JPEG，重新推理后决定是否形成告警。两端分别运行既有YOLOv5 \texttt{helmet.pt}，权重SHA256前缀为\texttt{aa1563af00d971e4}；电脑不直接采信边缘类别。复用同一模型不代表识别能力或准确率提升。本模块是电脑模拟云端的独立补充，不是公网部署或原监控的持续自动转发。
 
 \subsection{核心实现}
 服务校验输入和JPEG，按640输入、0.25检测阈值执行CPU推理，过程见代码~\ref{lst:cloud-image-inference}。再只比较与边缘框IoU不小于0.20的目标：同区域head达到0.60且无高置信度helmet时确认；反向只有高置信度helmet时排除；冲突、缺失或低置信度保留\texttt{needs\_review}，不擅自登记。完整判定见代码~\ref{lst:cloud-review-decision}。
@@ -9,7 +9,9 @@
 
 \lstinputlisting[firstline=33,lastline=49,firstnumber=33,basicstyle=\fontsize{8.1}{10}\selectfont\ttfamily,caption={根据同一区域的二次识别决定复核结论},label={lst:cloud-review-decision}]{code/cloud_review_service.py}
 
-确认结果复用\texttt{AlertStore.ingest()}写入本轮独立SQLite库，文件为\path{test_store/confirmed_alerts.sqlite3}；其他结论只保留证据和复核JSON。同一编号换用不同证据会被拒绝，读回接口重新查询SQLite。5项合成输入开发检查覆盖反向判定、空间匹配、冲突、重复、损坏图片和鉴权，不计作实机识别次数。
+确认结果复用\texttt{AlertStore.ingest()}写入本轮独立SQLite库。
+
+文件为\path{test_store/confirmed_alerts.sqlite3}；其他结论只保留证据和复核JSON。同一编号换用不同证据会被拒绝，读回接口重新查询SQLite。5项合成输入开发检查覆盖反向判定、空间匹配、冲突、重复、损坏图片和鉴权，不计作实机识别次数。
 
 \subsection{实际部署与通信}
 电脑建立独立\texttt{.venv}并安装随源码保存的依赖，复制原模型与YOLOv5代码；小车继续使用既有环境。两端加入P2WLAN，本轮电脑10.21.5.2、小车10.21.5.4。电脑运行\texttt{review\_service.py --host 10.21.5.2 --port 8765 --result-dir <新目录>}，使用本轮令牌及专用测试库。小车\texttt{edge\_send.py}从已启动相机桥的\texttt{/snapshot.jpg}读取一帧并生成候选；直接HTTP入站超时后，采用P2WLAN上的SSH/SCP传送证据，再由电脑\texttt{relay\_review.py}调用本机HTTP复核和读回。

@@ -102,7 +102,9 @@
 \lstinputlisting[firstline=165,lastline=174,firstnumber=165,gobble=16,basicstyle=\fontsize{8.8}{11}\selectfont\ttfamily,caption={候选事件按置信度选择待复核或自动登记},label={lst:car-alert-route}]{code/alert_store_source.py}
 
 \topic{（2）人工确认与误报忽略}
-代码~\ref{lst:car-alert-review}展示确认流程的末段及完整忽略方法。确认流程在读取并校验候选文件后调用 \texttt{\_register}，传入工作人员名称，再移除待复核文件；\texttt{\_register}据此将登记方式设为 \texttt{manual}。忽略流程只移除待复核 JSON 和图片，不调用登记函数。这样可以使低置信度候选在人工确认前保持未登记状态。
+代码~\ref{lst:car-alert-review}展示确认流程的末段及完整忽略方法。
+
+确认流程在读取并校验候选文件后调用 \texttt{\_register}，传入工作人员名称，再移除待复核文件；\texttt{\_register}据此将登记方式设为 \texttt{manual}。忽略流程只移除待复核 JSON 和图片，不调用登记函数。这样可以使低置信度候选在人工确认前保持未登记状态。
 
 \lstinputlisting[firstline=280,lastline=295,firstnumber=280,gobble=4,basicstyle=\fontsize{8.8}{11}\selectfont\ttfamily,caption={人工确认入库与误报忽略的不同处理},label={lst:car-alert-review}]{code/alert_store_source.py}
 

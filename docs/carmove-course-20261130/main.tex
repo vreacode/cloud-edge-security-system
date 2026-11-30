@@ -1,6 +1,6 @@
 % !TeX program = xelatex
-\documentclass[UTF8,fontset=none,zihao=-4]{ctexart}
-\usepackage[a4paper,top=20mm,bottom=20mm,left=21mm,right=21mm]{geometry}
+\documentclass[UTF8,fontset=none,zihao=5]{ctexart}
+\usepackage[a4paper,top=25mm,bottom=25mm,left=25mm,right=25mm,footskip=19.2bp]{geometry}
 \usepackage{fontspec,graphicx,longtable,booktabs,array,tabularx,caption,lscape,listings,xcolor,hyperref}
 % XeTeX: rotate the page view as well as the lscape content.
 \newif\ifreportlandscape
@@ -9,28 +9,31 @@
 \renewcommand{\landscape}{\clearpage\global\reportlandscapetrue\reportoriginallandscape}
 \renewcommand{\endlandscape}{\reportoriginalendlandscape\global\reportlandscapefalse}
 \AddToHook{shipout/background}{\ifreportlandscape\special{pdf:put @thispage <</Rotate 90>>}\fi}
-\IfFontExistsTF{SimSun}{
-  \setCJKmainfont[BoldFont=SimHei,ItalicFont=SimSun,SlantedFont=SimSun]{SimSun}
-  \setCJKsansfont{SimHei}
-  \setCJKmonofont[BoldFont=SimHei,ItalicFont=SimSun,SlantedFont=SimSun]{SimSun}
-}{
-  \setCJKmainfont[BoldFont=FandolHei-Bold,ItalicFont=FandolSong-Regular,SlantedFont=FandolSong-Regular]{FandolSong-Regular}
-  \setCJKsansfont{FandolHei-Regular}
-  \setCJKmonofont{FandolSong-Regular}
-}
-\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
-\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{\setmonofont{Latin Modern Mono}}
+\setCJKmainfont[BoldFont=FangSong,BoldFeatures={FakeBold=2},ItalicFont=FangSong,SlantedFont=FangSong]{FangSong}
+\setCJKsansfont[BoldFont=FangSong,BoldFeatures={FakeBold=2}]{FangSong}
+\setCJKmonofont[BoldFont=FangSong,BoldFeatures={FakeBold=2},ItalicFont=FangSong,SlantedFont=FangSong]{FangSong}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}
+\renewcommand{\small}{\fontsize{9bp}{12bp}\selectfont}
+\renewcommand{\footnotesize}{\fontsize{9bp}{12bp}\selectfont}
 \providecommand{\heiti}{\sffamily}
 \ctexset{
- section={format=\heiti\large,number={\arabic{section}.},aftername={\quad},beforeskip=1.1ex,afterskip=.7ex},
- subsection={format=\heiti\normalsize,beforeskip=.9ex,afterskip=.6ex},
- subsubsection={format=\heiti\normalsize,beforeskip=.8ex,afterskip=.5ex}
+ section={format=\normalfont\bfseries\fontsize{12bp}{23.4bp}\selectfont,number={\arabic{section}.},aftername={\quad},beforeskip=1.1ex,afterskip=.7ex},
+ subsection={format=\normalfont\bfseries\fontsize{10.45bp}{15.6bp}\selectfont,beforeskip=.9ex,afterskip=.6ex},
+ subsubsection={format=\normalfont\bfseries\fontsize{10.45bp}{15.6bp}\selectfont,beforeskip=.8ex,afterskip=.5ex}
 }
 \hypersetup{hidelinks,pdftitle={CarMove 软件工程实验报告（GitHub公开版）},pdfauthor={},bookmarksnumbered=true}
 \pagestyle{plain} % 无页眉，仅保留页码
 \setlength{\parindent}{2em}
-\setlength{\parskip}{2pt}
-\linespread{1.12}
+\setlength{\parskip}{0pt}
+\linespread{1}
+\AtBeginDocument{\fontsize{10.45bp}{15.6bp}\selectfont}
+\makeatletter
+\def\ps@plain{\let\@mkboth\@gobbletwo\def\@oddhead{}\def\@evenhead{}%
+  \def\@oddfoot{\hfill{\fontsize{9bp}{11bp}\selectfont\thepage}}\let\@evenfoot\@oddfoot}
+\renewcommand*\l@part{\@dottedtocline{-1}{0pt}{0pt}}
+\makeatother
+\pagestyle{plain}
 \setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
 \setlength{\floatsep}{9pt plus 2pt minus 2pt}
 \setlength{\intextsep}{9pt plus 2pt minus 2pt}
@@ -42,13 +45,13 @@
 \AddToHook{env/tabularx/after}{\par}
 \captionsetup{font=small,labelfont=normalfont,labelsep=quad,skip=5pt,hypcap=false}
 \renewcommand{\arraystretch}{1.16}
-\setcounter{tocdepth}{3}
+\setcounter{tocdepth}{-1}
 \setcounter{secnumdepth}{3}
 \newcounter{reportpart}
 \newcommand{\reportpart}[1]{%
  \clearpage\stepcounter{reportpart}\setcounter{section}{0}\setcounter{figure}{0}\setcounter{table}{0}%
- \phantomsection\addcontentsline{toc}{part}{\Chinese{reportpart}、#1}%
- \begin{center}{\heiti\zihao{3}\Chinese{reportpart}、#1}\end{center}\vspace{2pt}}
+ \phantomsection\addcontentsline{toc}{part}{\arabic{reportpart}\quad#1}%
+ \begin{center}{\normalfont\bfseries\fontsize{18bp}{23.4bp}\selectfont\Chinese{reportpart}、#1}\end{center}\vspace{2pt}}
 \renewcommand{\thefigure}{\arabic{reportpart}-\arabic{figure}}
 \renewcommand{\thetable}{\arabic{reportpart}-\arabic{table}}
 \renewcommand{\theHsection}{\arabic{reportpart}.\arabic{section}}
@@ -78,7 +81,11 @@
 
 \begin{document}
 \input{sections/00_cover}
+\begingroup
+\ctexset{section={format=\centering\normalfont\bfseries\fontsize{18bp}{23.4bp}\selectfont}}
+\renewcommand{\contentsname}{目\quad{}录}
 \tableofcontents
+\endgroup
 \input{sections/01_requirements}
 \input{sections/02_design}
 \input{sections/02_database}
